@@ -85,6 +85,7 @@ export default function Login() {
                 </Link>
               </div>
               <input
+                autoComplete="current-password"
                 type="password"
                 required
                 value={password}
