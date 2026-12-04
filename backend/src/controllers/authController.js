@@ -108,8 +108,8 @@ module.exports = { register, login, getMe, generateToken, forgotPassword, resetP
 
 // POST /api/auth/forgot-password { email }
 // Always 200 (no account enumeration). Creates a single-use token valid 1h.
-// No mailer is configured yet, so the reset URL is logged server-side and
-// returned only outside production for local testing.
+// Sends a reset-email with a single-use link. Falls back to console.log
+// if SMTP env vars aren't set.
 async function forgotPassword(req, res, next) {
   try {
     let { email } = req.body || {};
@@ -124,15 +124,44 @@ async function forgotPassword(req, res, next) {
       user.resetPasswordToken = crypto.createHash('sha256').update(raw).digest('hex');
       user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000);
       await user.save();
+
       const frontend = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
       const resetUrl = `${frontend}/reset-password?token=${raw}`;
-      console.log(`Password reset requested for ${email}: ${resetUrl}`);
-      if (process.env.NODE_ENV !== 'production') {
-        return res.json({
-          message: 'If an account exists for this email, a reset link has been sent.',
-          resetUrl,
-        });
+
+      const emailInfo = {
+        to: user.email,
+        subject: 'Reset your Learnium password',
+        html: `
+          <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h2 style="color: #4a5568;">Reset your password</h2>
+            <p style="color: #4a5568;">Hello ${user.name || 'there'}</p>
+            <p style="color: #4a5568;">
+              Someone requested a password reset for your Learnium account.
+            </p>
+            <div style="margin: 30px 0; text-align: center;">
+              <a href="${resetUrl}" style="background: #3182ce; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6; font-weight: bold;">
+                Reset Password
+              </a>
+            </div>
+            <p style="color: #4a5568;">
+              If you didn't request this, you can safely ignore this email. The link will expire in 1 hour.
+            </p>
+            <p style="color: #7f8c8d; font-size: 0.85em;">— The Learnium Team</div>
+          </div>
+        `,
+        text: `Reset your password\n\nHello ${user.name || 'there'}\n\nSomeone requested a password reset for your Learnium account.\nClick the link below to choose a new password:\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email. The link will expire in 1 hour.\n— The Learnium Team`,
+      };
+
+      // Try to send the email; if SMTP not configured, log the URL for manual use
+      try {
+        await require('../config/email').sendMail(emailInfo);
+        console.log(`📧 Password reset email sent to ${user.email}`);
+      } catch (emailErr) {
+        console.warn('⚠️ Email send failed, logging reset URL for manual use:', emailErr.message);
+        console.log(`Password reset requested for ${user.email}: ${resetUrl}`);
       }
+
+      return res.json({ message: 'If an account exists for this email, a reset link has been sent.' });
     }
     res.json({ message: 'If an account exists for this email, a reset link has been sent.' });
   } catch (err) {
