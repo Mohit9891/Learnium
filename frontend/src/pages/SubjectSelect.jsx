@@ -3,8 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import api from '../api/axios';
 import SearchBar from '../components/SearchBar';
 import ProgressRing from '../components/ProgressRing';
-import Logo from '../components/Logo';
 import { CardSkeleton } from '../components/SkeletonLoader';
+import usePageMeta from '../hooks/usePageMeta';
 
 function subjectProgress(subjectId, chapters) {
   let attempted = 0;
@@ -19,6 +19,10 @@ function subjectProgress(subjectId, chapters) {
 }
 
 export default function SubjectSelect() {
+  usePageMeta({
+    title: 'Choose a subject',
+    description: 'Pick a subject to see its chapters and practice previous-year questions on Learnium.',
+  });
   const { examId } = useParams();
   const [subjects, setSubjects] = useState([]);
   const [chapters, setChapters] = useState({});
@@ -47,9 +51,11 @@ export default function SubjectSelect() {
   return (
     <div className="bg-white min-h-screen px-6 py-10">
       <div className="max-w-4xl mx-auto">
-        <Link to="/exams" className="text-caption text-ink/60 hover:text-ink">
-          ← Exams
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link to="/exams" className="text-caption text-ink/60 hover:text-ink">
+            ← Exams
+          </Link>
+        </div>
 
         <h1 className="font-display font-medium text-heading-xl text-ink-deep mt-4 mb-1">
           Choose a subject
@@ -84,10 +90,11 @@ export default function SubjectSelect() {
                 to={`/subjects/${subject._id}/chapters`}
                 className="bg-white rounded-xl p-6 border border-hairline-cloud hover:border-violet transition"
               >
-                <div className="flex items-start justify-between mb-4">
-                  <Logo className="w-10 h-10" rounded="rounded-md" />
-                  {pct > 0 && <ProgressRing value={pct} size={40} />}
-                </div>
+                {pct > 0 && (
+                  <div className="flex justify-end mb-3">
+                    <ProgressRing value={pct} size={40} />
+                  </div>
+                )}
                 <p className="font-display font-medium text-ink-deep text-heading-sm">{subject.name}</p>
               </Link>
             );

@@ -2,7 +2,9 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
-  timeout: 15000,
+  // The API runs on Render's free tier, which sleeps when idle and can take
+  // 30-60 s to wake, so allow a long timeout and retry GETs (see below).
+  timeout: 60000,
 });
 
 api.interceptors.request.use((config) => {
@@ -16,6 +18,14 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
+    // Retry GETs that failed with no response (timeout / server waking up).
+    const cfg = err?.config;
+    if (cfg && !err.response && (cfg.method || 'get').toLowerCase() === 'get') {
+      cfg.__retries = (cfg.__retries || 0) + 1;
+      if (cfg.__retries <= 2) {
+        return new Promise((r) => setTimeout(r, 2000 * cfg.__retries)).then(() => api(cfg));
+      }
+    }
     // Clear locally stored token when the API says it's invalid,
     // so a stale token doesn't trap the user in retry loops.
     // Skip /auth/me — AuthContext already handles that case.

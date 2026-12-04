@@ -5,12 +5,12 @@ export default function FeedbackPanel({ result }) {
 
   return (
     <div className={`mt-5 p-4 rounded-md ${result.isCorrect ? 'bg-lime/10' : 'bg-pink/10'}`}>
-      <p className={`font-medium ${result.isCorrect ? 'text-green-700' : 'text-pink'}`}>
+      <p className={`font-medium ${result.isCorrect ? 'text-green-700 dark:text-lime' : 'text-pink'}`}>
         {result.isCorrect ? 'Correct!' : 'Incorrect'}
       </p>
-      {result.explanation && <p className="text-body-md text-ink/70 mt-1">{result.explanation}</p>}
+      {result.explanation && <p className="text-body-md text-ink/70 dark:text-white/70 mt-1">{result.explanation}</p>}
       {result.tracked === false && (
-        <p className="text-caption text-violet mt-2">
+        <p className="text-caption text-violet dark:text-[#b3a8ff] mt-2">
           <Link to="/register" className="underline">
             Sign in
           </Link>{' '}

@@ -68,51 +68,41 @@ function App() {
           <Route
             path="/dashboard"
             element={
-              <ProtectedRoute>
-                <AppShell>
+              <AppShell>
                   <Dashboard />
                 </AppShell>
-              </ProtectedRoute>
             }
           />
           <Route
             path="/mistakes"
             element={
-              <ProtectedRoute>
-                <AppShell>
+              <AppShell>
                   <MistakeNotebook />
                 </AppShell>
-              </ProtectedRoute>
             }
           />
           <Route
             path="/analysis"
             element={
-              <ProtectedRoute>
-                <AppShell>
+              <AppShell>
                   <PerformanceAnalysis />
                 </AppShell>
-              </ProtectedRoute>
             }
           />
           <Route
             path="/suggestions"
             element={
-              <ProtectedRoute>
-                <AppShell>
+              <AppShell>
                   <Suggestions />
                 </AppShell>
-              </ProtectedRoute>
             }
           />
           <Route
             path="/mocks"
             element={
-              <ProtectedRoute>
-                <AppShell>
+              <AppShell>
                   <MockTests />
                 </AppShell>
-              </ProtectedRoute>
             }
           />
           <Route
@@ -134,51 +124,41 @@ function App() {
           <Route
             path="/pyq"
             element={
-              <ProtectedRoute>
-                <AppShell>
+              <AppShell>
                   <PYQExplorer />
                 </AppShell>
-              </ProtectedRoute>
             }
           />
           <Route
             path="/revision"
             element={
-              <ProtectedRoute>
-                <AppShell>
+              <AppShell>
                   <RevisionPlanner />
                 </AppShell>
-              </ProtectedRoute>
             }
           />
           <Route
             path="/plan"
             element={
-              <ProtectedRoute>
-                <AppShell>
+              <AppShell>
                   <StudyPlan />
                 </AppShell>
-              </ProtectedRoute>
             }
           />
           <Route
             path="/profile"
             element={
-              <ProtectedRoute>
-                <AppShell>
+              <AppShell>
                   <Profile />
                 </AppShell>
-              </ProtectedRoute>
             }
           />
           <Route
             path="/settings"
             element={
-              <ProtectedRoute>
-                <AppShell>
+              <AppShell>
                   <Settings />
                 </AppShell>
-              </ProtectedRoute>
             }
           />
 

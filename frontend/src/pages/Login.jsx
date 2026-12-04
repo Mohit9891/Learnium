@@ -3,8 +3,14 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import GoogleSignInButton from '../components/GoogleSignInButton';
+import usePageMeta from '../hooks/usePageMeta';
 
 export default function Login() {
+  usePageMeta({
+    title: 'Sign in',
+    description: 'Sign in to Learnium to save your progress, streaks and mistake notebook.',
+    path: '/login',
+  });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');

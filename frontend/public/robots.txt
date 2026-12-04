@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /mistakes
+Disallow: /analysis
+Disallow: /suggestions
+Disallow: /mocks
+Disallow: /pyq
+Disallow: /revision
+Disallow: /plan
+Disallow: /profile
+Disallow: /settings
+Disallow: /auth/
+Disallow: /reset-password
+Disallow: /forgot-password
+
+Sitemap: https://www.learnium.in/sitemap.xml

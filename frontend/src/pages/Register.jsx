@@ -3,8 +3,14 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import GoogleSignInButton from '../components/GoogleSignInButton';
+import usePageMeta from '../hooks/usePageMeta';
 
 export default function Register() {
+  usePageMeta({
+    title: 'Create your free account',
+    description: 'Create a free Learnium account to track progress, streaks and mistakes across Class 10, 12 and CUET practice.',
+    path: '/register',
+  });
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
