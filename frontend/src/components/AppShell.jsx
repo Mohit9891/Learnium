@@ -34,7 +34,7 @@ const SECTIONS = [
       { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard, match: ['/dashboard'] },
       { to: '/exams', label: 'Practice', Icon: BookOpen, match: ['/exams', '/subjects', '/chapters'] },
       { to: '/mocks', label: 'Mock Tests', Icon: ClipboardList, match: ['/mocks'] },
-      { to: null, label: 'Flashcards', Icon: Layers, soon: true },
+      { to: null, label: 'Flashcards', Icon: Layers, paid: true },
     ],
   },
   {
@@ -49,7 +49,7 @@ const SECTIONS = [
   {
     title: 'Tools',
     items: [
-      { to: null, label: 'AI Tutor', Icon: Bot, soon: true },
+      { to: null, label: 'AI Tutor', Icon: Bot, paid: true },
       { to: '/analysis', label: 'Topic Analyzer', Icon: TrendingUp, match: ['/analysis'] },
       { to: '/pyq', label: 'PYQ Explorer', Icon: FileSearch, match: ['/pyq'] },
     ],
@@ -68,10 +68,10 @@ function isPathActive(pathname, item) {
   return paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
-function SoonChip() {
+function StatusChip({ label }) {
   return (
     <span className="ml-auto text-micro-cap font-semibold uppercase tracking-wide text-violet bg-violet/10 border border-violet/30 rounded-xs px-1.5 py-0.5">
-      Soon
+      {label}
     </span>
   );
 }
@@ -87,17 +87,17 @@ function SidebarNav({ onNavigate, className = 'flex-1 overflow-y-auto px-3 py-4'
           </p>
           <ul className="space-y-1">
             {section.items.map((item) => {
-              const { to, label, Icon, soon } = item;
-              if (soon || !to) {
+              const { to, label, Icon, soon, paid } = item;
+              if (soon || paid || !to) {
                 return (
                   <li
                     key={label}
-                    title="Coming soon"
+                    title={paid ? 'Paid plan' : 'Coming soon'}
                     className="flex items-center gap-3 px-3 py-2 rounded-md text-ink/40 cursor-not-allowed select-none"
                   >
                     <Icon size={17} />
                     <span className="text-body-md">{label}</span>
-                    <SoonChip />
+                    <StatusChip label={paid ? 'Paid' : 'Soon'} />
                   </li>
                 );
               }
