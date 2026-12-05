@@ -25,6 +25,7 @@ import RevisionPlanner from './pages/RevisionPlanner';
 import StudyPlan from './pages/StudyPlan';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
+import Upgrade from './pages/Upgrade';
 import AdminLayout from './pages/admin/AdminLayout';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
@@ -164,6 +165,16 @@ function App() {
               <AppShell>
                   <Settings />
                 </AppShell>
+            }
+          />
+          {/* Paid features — reachable while signed out so the sidebar (and the
+              upgrade path) stays visible for guests too. */}
+          <Route
+            path="/upgrade"
+            element={
+              <AppShell allowGuest>
+                <Upgrade />
+              </AppShell>
             }
           />
 

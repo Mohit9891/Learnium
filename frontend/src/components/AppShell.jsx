@@ -34,7 +34,14 @@ const SECTIONS = [
       { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard, match: ['/dashboard'] },
       { to: '/exams', label: 'Practice', Icon: BookOpen, match: ['/exams', '/subjects', '/chapters'] },
       { to: '/mocks', label: 'Mock Tests', Icon: ClipboardList, match: ['/mocks'] },
-      { to: null, label: 'Flashcards', Icon: Layers, paid: true },
+      {
+        to: '/upgrade?feature=flashcards',
+        label: 'Flashcards',
+        Icon: Layers,
+        paid: true,
+        match: ['/upgrade'],
+        matchSearch: { feature: 'flashcards' },
+      },
     ],
   },
   {
@@ -49,7 +56,14 @@ const SECTIONS = [
   {
     title: 'Tools',
     items: [
-      { to: null, label: 'AI Tutor', Icon: Bot, paid: true },
+      {
+        to: '/upgrade?feature=ai-tutor',
+        label: 'AI Tutor',
+        Icon: Bot,
+        paid: true,
+        match: ['/upgrade'],
+        matchSearch: { feature: 'ai-tutor' },
+      },
       { to: '/analysis', label: 'Topic Analyzer', Icon: TrendingUp, match: ['/analysis'] },
       { to: '/pyq', label: 'PYQ Explorer', Icon: FileSearch, match: ['/pyq'] },
     ],
@@ -63,9 +77,17 @@ const SECTIONS = [
   },
 ];
 
-function isPathActive(pathname, item) {
-  const paths = item.match || (item.to ? [item.to] : []);
-  return paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+function isPathActive(pathname, search, item) {
+  const paths = item.match || (item.to ? [item.to.split('?')[0]] : []);
+  const pathMatches = paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  if (!pathMatches) return false;
+  // Some links share a path and differ only by query (e.g. /upgrade?feature=…),
+  // so also require the listed query params to match.
+  if (item.matchSearch) {
+    const params = new URLSearchParams(search);
+    return Object.entries(item.matchSearch).every(([key, value]) => params.get(key) === value);
+  }
+  return true;
 }
 
 function StatusChip({ label }) {
@@ -77,7 +99,7 @@ function StatusChip({ label }) {
 }
 
 function SidebarNav({ onNavigate, className = 'flex-1 overflow-y-auto px-3 py-4' }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   return (
     <nav className={`${className} space-y-6`}>
       {SECTIONS.map((section) => (
@@ -88,20 +110,20 @@ function SidebarNav({ onNavigate, className = 'flex-1 overflow-y-auto px-3 py-4'
           <ul className="space-y-1">
             {section.items.map((item) => {
               const { to, label, Icon, soon, paid } = item;
-              if (soon || paid || !to) {
+              if (soon || !to) {
                 return (
                   <li
                     key={label}
-                    title={paid ? 'Paid plan' : 'Coming soon'}
+                    title="Coming soon"
                     className="flex items-center gap-3 px-3 py-2 rounded-md text-ink/40 cursor-not-allowed select-none"
                   >
                     <Icon size={17} />
                     <span className="text-body-md">{label}</span>
-                    <StatusChip label={paid ? 'Paid' : 'Soon'} />
+                    <StatusChip label="Soon" />
                   </li>
                 );
               }
-              const active = isPathActive(pathname, item);
+              const active = isPathActive(pathname, search, item);
               return (
                 <li key={label}>
                   <Link
@@ -116,6 +138,7 @@ function SidebarNav({ onNavigate, className = 'flex-1 overflow-y-auto px-3 py-4'
                   >
                     <Icon size={17} />
                     {label}
+                    {paid && <StatusChip label="Paid" />}
                   </Link>
                 </li>
               );
@@ -135,7 +158,7 @@ const TABS = [
 ];
 
 function BottomTabs({ onMore, moreActive }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const tab = (active) =>
     `flex flex-col items-center gap-1 py-2.5 w-full text-micro-cap font-medium transition ${
       active ? 'text-violet' : 'text-ink/50'
@@ -145,7 +168,7 @@ function BottomTabs({ onMore, moreActive }) {
       <ul className="flex">
         {TABS.map((item) => {
           const { to, label, Icon } = item;
-          const active = isPathActive(pathname, item);
+          const active = isPathActive(pathname, search, item);
           return (
             <li key={label} className="flex-1">
               <Link to={to} aria-current={active ? 'page' : undefined} className={tab(active)}>
@@ -296,7 +319,7 @@ export default function AppShell({ children, allowGuest = false }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const closeMore = useCallback(() => setMoreOpen(false), []);
   // "More" is the active tab on pages the bottom bar doesn't list.
-  const moreActive = moreOpen || !TABS.some((t) => isPathActive(location.pathname, t));
+  const moreActive = moreOpen || !TABS.some((t) => isPathActive(location.pathname, location.search, t));
 
   useEffect(() => {
     if (!user) return;
