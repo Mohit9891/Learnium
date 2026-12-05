@@ -21,6 +21,7 @@ export default function GoogleSignInButton({ from = '/exams' }) {
   const btnRef = useRef(null);
   const [error, setError] = useState('');
   const [gisReady, setGisReady] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!CLIENT_ID_VALID) return;
@@ -50,13 +51,15 @@ export default function GoogleSignInButton({ from = '/exams' }) {
         window.google.accounts.id.initialize({
           client_id: GOOGLE_CLIENT_ID,
           callback: async (response) => {
-            setError('');
+            setIsSubmitting(true);
             try {
               const res = await api.post('/auth/google', { idToken: response.credential });
               login(res.data.user, res.data.token);
               navigate(from, { replace: true });
             } catch (err) {
               setError(err.response?.data?.message || 'Google sign-in failed. Try again.');
+            } finally {
+              setIsSubmitting(false);
             }
           },
           // Catches popup-level failures (e.g. invalid_client) and shows them
@@ -87,6 +90,7 @@ export default function GoogleSignInButton({ from = '/exams' }) {
       }
     } catch {
       setError('Could not initialize Google sign-in.');
+      setIsSubmitting(false);
     }
   }, [gisReady, from, login, navigate]);
 
@@ -111,8 +115,12 @@ export default function GoogleSignInButton({ from = '/exams' }) {
 
   return (
     <div>
-      <div ref={btnRef} className="flex justify-center" />
-      {!gisReady && !error && <p className="text-caption text-ink/50 text-center mt-2">Loading Google sign-in...</p>}
+      <div ref={btnRef} className="flex justify-center">
+        {!gisReady && !error && !isSubmitting && <p className="text-caption text-ink/50 text-center mt-2">Loading Google sign-in...</p>}
+        {error && <p className="mt-2 text-caption text-red-600 bg-red-50 rounded-md px-3 py-2">{error}</p>}
+        {isSubmitting && <p className="text-caption text-ink/50 text-center mt-2">Signing in with Google...</p>}
+      </div>
+      {!gisReady && !error && !isSubmitting && <p className="text-caption text-ink/50 text-center mt-2">Loading Google sign-in...</p>}
       {error && <p className="mt-2 text-caption text-red-600 bg-red-50 rounded-md px-3 py-2">{error}</p>}
     </div>
   );
