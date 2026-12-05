@@ -5,6 +5,7 @@ const authMiddleware = require('../middleware/authMiddleware');
 const { requireRole } = require('../middleware/authMiddleware');
 const { validateObjectIdParam } = require('../middleware/validate');
 const admin = require('../controllers/adminController');
+const reports = require('../controllers/reportController');
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -41,5 +42,9 @@ router.patch('/questions/:id', validateObjectIdParam('id'), admin.updateQuestion
 router.delete('/questions/:id', validateObjectIdParam('id'), admin.deleteQuestion);
 router.post('/questions/bulk', admin.bulkQuestions);
 router.post('/questions/import', upload.single('file'), admin.importCsv);
+
+router.get('/reports', reports.listReports);
+router.patch('/reports/:id', validateObjectIdParam('id'), reports.updateReport);
+router.delete('/reports/:id', validateObjectIdParam('id'), reports.deleteReport);
 
 module.exports = router;

@@ -30,6 +30,7 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminContent from './pages/admin/AdminContent';
 import AdminImport from './pages/admin/AdminImport';
+import AdminReports from './pages/admin/AdminReports';
 
 function NotFound() {
   return (
@@ -175,6 +176,7 @@ function App() {
             <Route path="users" element={<AdminUsers />} />
             <Route path="content" element={<AdminContent />} />
             <Route path="import" element={<AdminImport />} />
+            <Route path="reports" element={<AdminReports />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />

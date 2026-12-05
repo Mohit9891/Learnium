@@ -5,6 +5,17 @@ const optionSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Optional images shown with the question (diagrams, graphs, tables).
+// Stored as URLs; the image itself is hosted elsewhere.
+const figureSchema = new mongoose.Schema(
+  {
+    url: { type: String, required: true, trim: true },
+    caption: { type: String, trim: true, default: '' },
+    alt: { type: String, trim: true, default: '' },
+  },
+  { _id: false }
+);
+
 const questionSchema = new mongoose.Schema(
   {
     chapter: { type: mongoose.Schema.Types.ObjectId, ref: 'Chapter', required: true, index: true },
@@ -19,6 +30,7 @@ const questionSchema = new mongoose.Schema(
     year: { type: Number },
     difficulty: { type: String, enum: ['easy', 'medium', 'hard'], default: 'medium' },
     tags: { type: [String], default: [] },
+    figures: { type: [figureSchema], default: undefined },
   },
   { timestamps: true }
 );

@@ -77,6 +77,7 @@ async function exploreQuestions(req, res, next) {
                 difficulty: 1,
                 year: 1,
                 tags: 1,
+                figures: 1,
                 chapterId: '$chapter._id',
                 chapterName: '$chapter.name',
                 subjectName: '$subject.name',
