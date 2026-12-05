@@ -1,19 +1,35 @@
-// Email transport configuration — used by auth controllers
-// Relies on environment variables for credentials (never hard‑coded).
+// Email transport configuration — used by auth controllers.
+//
+// Render's FREE web services block outbound traffic on SMTP ports 25/465/587,
+// so Gmail SMTP hangs there. To work on the free tier we support HTTPS email
+// APIs first (Brevo or Resend), and only fall back to SMTP for local/dev.
+//
+// Provider priority:
+//   1. BREVO_API_KEY  -> https://api.brevo.com/v3/smtp/email
+//   2. RESEND_API_KEY -> https://api.resend.com/emails
+//   3. SMTP_* vars    -> nodemailer (local dev / paid Render)
+//   4. none           -> logs the email instead of sending
 
 const nodemailer = require('nodemailer');
+const https = require('https');
 
-// Create reusable transporter object using SMTP transport
-let transporter;
+const FROM_NAME = process.env.MAIL_FROM_NAME || 'Learnium';
+const FROM_EMAIL = (
+  process.env.MAIL_FROM_EMAIL ||
+  process.env.SMTP_FROM ||
+  process.env.SMTP_USER ||
+  ''
+).trim();
 
-// Gmail app passwords are shown as 4 groups of 4 (e.g. "abcd efgh ijkl mnop")
+// Gmail app passwords are shown as 4 groups of 4 ("abcd efgh ijkl mnop")
 // but SMTP expects the 16 characters with no spaces.
 const SMTP_PASS = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
 const SMTP_PORT = parseInt(process.env.SMTP_PORT || '587', 10);
 const SMTP_SECURE = String(process.env.SMTP_SECURE || 'false').toLowerCase() === 'true';
 
+let smtpTransporter = null;
 if (process.env.SMTP_HOST && process.env.SMTP_USER && SMTP_PASS) {
-  transporter = nodemailer.createTransport({
+  smtpTransporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: SMTP_PORT,
     secure: SMTP_SECURE, // true for 465, false for 587 (STARTTLS)
@@ -21,42 +37,110 @@ if (process.env.SMTP_HOST && process.env.SMTP_USER && SMTP_PASS) {
       user: process.env.SMTP_USER,
       pass: SMTP_PASS,
     },
+    // Never let a blocked/unreachable SMTP port hang the request.
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
   });
-} else {
-  // Development fallback — log instead of sending
-  transporter = {
-    sendMail: async (data) => {
-      console.log('=== EMAIL WOULD BE SENT ===');
-      console.log('To:', data.to);
-      console.log('Subject:', data.subject);
-      console.log('HTML:', data.html);
-      console.log('=== END EMAIL ===');
-      return { message: 'Preview disabled for brewing' };
-    },
-  };
+}
+
+// Minimal JSON POST helper (no extra dependency, works on any Node version).
+function postJson(urlString, headers, payload) {
+  return new Promise((resolve, reject) => {
+    const url = new URL(urlString);
+    const body = JSON.stringify(payload);
+    const req = https.request(
+      {
+        hostname: url.hostname,
+        path: url.pathname + url.search,
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(body),
+          ...headers,
+        },
+        timeout: 15000,
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (chunk) => { data += chunk; });
+        res.on('end', () => {
+          let parsed = {};
+          try { parsed = data ? JSON.parse(data) : {}; } catch { parsed = { raw: data }; }
+          if (res.statusCode >= 200 && res.statusCode < 300) return resolve(parsed);
+          const detail = parsed.message || parsed.error || data;
+          return reject(new Error(`HTTP ${res.statusCode}: ${detail}`));
+        });
+      }
+    );
+    req.on('timeout', () => req.destroy(new Error('Email API request timed out')));
+    req.on('error', reject);
+    req.write(body);
+    req.end();
+  });
+}
+
+async function sendViaBrevo({ to, subject, html, text }) {
+  const info = await postJson(
+    'https://api.brevo.com/v3/smtp/email',
+    { 'api-key': process.env.BREVO_API_KEY, Accept: 'application/json' },
+    {
+      sender: { name: FROM_NAME, email: process.env.MAIL_FROM_EMAIL || FROM_EMAIL },
+      to: [{ email: to }],
+      subject,
+      htmlContent: html,
+      textContent: text,
+    }
+  );
+  console.log('✅ Email sent via Brevo: %s', info.messageId || '(no id)');
+  return info;
+}
+
+async function sendViaResend({ to, subject, html, text }) {
+  const from = process.env.MAIL_FROM || `Learnium <onboarding@resend.dev>`;
+  const info = await postJson(
+    'https://api.resend.com/emails',
+    { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+    { from, to, subject, html, text }
+  );
+  console.log('✅ Email sent via Resend: %s', info.id || '(no id)');
+  return info;
+}
+
+async function sendViaSmtp({ to, subject, html, text }) {
+  const info = await smtpTransporter.sendMail({
+    from: `"${FROM_NAME}" <${FROM_EMAIL || process.env.SMTP_USER}>`,
+    to,
+    subject,
+    html,
+    text,
+  });
+  console.log('✅ Email sent via SMTP: %s', info.messageId);
+  return info;
 }
 
 // Export a simple sendMail helper
 module.exports = {
   sendMail: async (options) => {
-    if (!transporter) {
-      throw new Error('Email transporter not configured. Set SMTP_ env vars.');
-    }
+    const { to, subject, html, text } = options;
     try {
-      const info = await transporter.sendMail({
-        from: `"Learnium" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
-        to: options.to,
-        subject: options.subject,
-        html: options.html,
-        text: options.text,
-      });
-      console.log('✅ Email sent: %s', info.messageId);
-      return info;
+      if (process.env.BREVO_API_KEY) return await sendViaBrevo({ to, subject, html, text });
+      if (process.env.RESEND_API_KEY) return await sendViaResend({ to, subject, html, text });
+      if (smtpTransporter) return await sendViaSmtp({ to, subject, html, text });
+
+      // Last-resort fallback (no provider configured): log instead of sending.
+      console.log('=== EMAIL WOULD BE SENT (no email provider configured) ===');
+      console.log('To:', to);
+      console.log('Subject:', subject);
+      console.log('Text:', text);
+      console.log('=== END EMAIL ===');
+      return { message: 'Preview only — no email provider configured' };
     } catch (err) {
       console.error('❌ Email send failed:', err.message);
       throw err;
     }
   },
+
   // Helper: generate the password reset email content
   getResetPasswordEmail: (resetUrl, userName) => ({
     subject: 'Reset your Learnium password',
