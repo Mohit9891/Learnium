@@ -83,7 +83,7 @@ export default function Upgrade() {
 
           <div className="mt-6 flex justify-center">
             {qrFailed ? (
-              <div className="flex h-60 w-60 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-hairline-cool bg-hairline-cloud/20 px-6 text-center">
+              <div className="flex h-64 w-64 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-hairline-cool bg-hairline-cloud/20 px-6 text-center sm:h-80 sm:w-80">
                 <ShieldCheck size={28} className="text-ink/30" />
                 <p className="text-caption text-ink/50">
                   QR code is being updated. Please check back shortly.
@@ -93,9 +93,9 @@ export default function Upgrade() {
               <img
                 src="/googlepay-qr.png"
                 alt={`Google Pay QR code to pay for ${name}`}
-                width={240}
-                height={240}
-                className="h-60 w-60 rounded-lg border border-hairline-cloud bg-white object-contain p-2"
+                width={320}
+                height={320}
+                className="h-64 w-64 rounded-lg border border-hairline-cloud bg-white object-contain sm:h-80 sm:w-80"
                 onError={() => setQrFailed(true)}
               />
             )}
