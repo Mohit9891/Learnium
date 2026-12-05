@@ -120,7 +120,9 @@ async function forgotPassword(req, res, next) {
     }
 
     const user = await User.findOne({ email });
-    if (user && user.passwordHash) {
+    // Send a link for any registered account. Google-only users have no
+    // passwordHash yet, but the reset link lets them set one (see resetPassword).
+    if (user) {
       const raw = crypto.randomBytes(32).toString('hex');
       user.resetPasswordToken = crypto.createHash('sha256').update(raw).digest('hex');
       user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000);
