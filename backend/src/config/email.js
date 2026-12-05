@@ -6,14 +6,20 @@ const nodemailer = require('nodemailer');
 // Create reusable transporter object using SMTP transport
 let transporter;
 
-if (process.env.SMTP_HOST && process.env.SMPT_PORT && process.env.SMTP_USER && process.env.SMTP_PASS) {
+// Gmail app passwords are shown as 4 groups of 4 (e.g. "abcd efgh ijkl mnop")
+// but SMTP expects the 16 characters with no spaces.
+const SMTP_PASS = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
+const SMTP_PORT = parseInt(process.env.SMTP_PORT || '587', 10);
+const SMTP_SECURE = String(process.env.SMTP_SECURE || 'false').toLowerCase() === 'true';
+
+if (process.env.SMTP_HOST && process.env.SMTP_USER && SMTP_PASS) {
   transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
-    port: parseInt(process.env.SMPT_PORT, 10),
-    secure: process.env.SMPT_SECURE === 'true', // true for 465, false for other ports
+    port: SMTP_PORT,
+    secure: SMTP_SECURE, // true for 465, false for 587 (STARTTLS)
     auth: {
       user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
+      pass: SMTP_PASS,
     },
   });
 } else {
