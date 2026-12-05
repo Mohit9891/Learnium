@@ -14,7 +14,7 @@ app.use(helmet());
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: false }));
 
-const allowedOrigins = ['http://localhost:5173', 'https://www.learnium.in', process.env.FRONTEND_URL].filter(
+const allowedOrigins = ['http://localhost:5173', 'https://www.learnium.in', 'https://learnium.in', process.env.FRONTEND_URL].filter(
   (o, i, arr) => o && arr.indexOf(o) === i
 );
 

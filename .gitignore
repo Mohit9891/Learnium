@@ -1,0 +1,19 @@
+# Vercel / Render / CI secrets — never commit
+.env*
+*.production*
+# ...except the public Vite build-time values (no secrets; baked into the bundle)
+!frontend/.env.production
+
+# Production build output — deployed separately to Hostinger
+/dist/
+
+# Temp / analysis from recovery
+claude-recovery/
+comparison.txt
+learnium-changes.patch
+learnium-updated.zip
+
+# IDE / OS temporary files
+.vscode/
+*.swp
+*~
