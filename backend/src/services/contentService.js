@@ -36,6 +36,46 @@ async function upsertChapter(subjectId, name, slug, orderIndex = 0) {
 }
 
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
+const MAX_FIGURES = 6;
+
+// Figure URLs must be absolute http(s) links (or site-relative paths like
+// /figures/x.png). Anything else (javascript:, data:, etc.) is rejected.
+function isValidFigureUrl(url) {
+  if (typeof url !== 'string') return false;
+  const u = url.trim();
+  if (!u || u.length > 2000) return false;
+  if (u.startsWith('/') && !u.startsWith('//')) return true;
+  try {
+    const parsed = new URL(u);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function validateFigures(figures) {
+  if (figures === undefined || figures === null) return [];
+  if (!Array.isArray(figures)) return ['figures must be an array'];
+  if (figures.length > MAX_FIGURES) return [`at most ${MAX_FIGURES} figures per question`];
+  const errors = [];
+  figures.forEach((f, i) => {
+    if (!f || typeof f !== 'object') errors.push(`figure ${i + 1} must be an object with a url`);
+    else if (!isValidFigureUrl(f.url)) errors.push(`figure ${i + 1} needs a valid http(s) image url`);
+    else if ((f.caption && String(f.caption).length > 300) || (f.alt && String(f.alt).length > 300)) {
+      errors.push(`figure ${i + 1} caption/alt must be under 300 characters`);
+    }
+  });
+  return errors;
+}
+
+function normalizeFigures(figures) {
+  if (!Array.isArray(figures)) return [];
+  return figures.map((f) => ({
+    url: String(f.url).trim(),
+    caption: f.caption ? String(f.caption).trim() : '',
+    alt: f.alt ? String(f.alt).trim() : '',
+  }));
+}
 
 function validateQuestionInput(q) {
   const errors = [];
@@ -70,6 +110,7 @@ function validateQuestionInput(q) {
   if (q.tags !== undefined && !Array.isArray(q.tags)) {
     errors.push('tags must be an array of strings');
   }
+  errors.push(...validateFigures(q.figures));
   return errors;
 }
 
@@ -84,6 +125,7 @@ function normalizeQuestionInput(q, chapterId) {
     difficulty: q.difficulty || 'medium',
     year: q.year ?? undefined,
     tags: Array.isArray(q.tags) ? q.tags.map((t) => String(t).trim()).filter(Boolean) : [],
+    figures: normalizeFigures(q.figures),
   };
 }
 
@@ -95,4 +137,6 @@ module.exports = {
   validateQuestionInput,
   normalizeQuestionInput,
   DIFFICULTIES,
+  MAX_FIGURES,
+  validateFigures,
 };

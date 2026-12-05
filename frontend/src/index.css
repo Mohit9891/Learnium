@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Dark theme: the html element gets .theme-dark (see index.html + useTheme).
+   Only the quiz screens (Solve, MockRunner) opt in with data-theme-scope, so
+   every other page stays in its normal light design. */
+@custom-variant dark (&:where(.theme-dark [data-theme-scope], .theme-dark [data-theme-scope] *));
+
 @theme {
   /* ── Colors — Learnium Design System (violet/lime/pink) ────────── */
   --color-canvas-dark: #1f1633;
@@ -14,6 +19,7 @@
   --color-hairline-cool: #cfcfdb;
   --color-hairline-cloud: #e5e7eb;
   --color-ink: #1f1633;
+  --color-ink-deep: #150f23;
   --color-ink-press: #1a1a1a;
   --color-on-dark-muted: rgba(255, 255, 255, 0.72);
   --color-on-dark-faint: rgba(255, 255, 255, 0.18);
@@ -76,4 +82,68 @@ body {
 /* Card glow (dark canvas never uses drop shadows — see design system readme) */
 .lm-glow {
   box-shadow: var(--elevation-3, rgb(21, 15, 35) 0 0 8px 6px);
+}
+/* ── Bouncing-ball timer: one full bounce per second ─────────────── */
+@keyframes lm-ball-bounce {
+  0% { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5); }
+  45% { transform: translateY(var(--lm-drop, 22px)) scale(1, 1); }
+  50% { transform: translateY(var(--lm-drop, 22px)) scale(1.25, 0.75); animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1); }
+  58% { transform: translateY(calc(var(--lm-drop, 22px) - 3px)) scale(0.95, 1.08); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes lm-ball-shadow {
+  0%, 100% { transform: scaleX(0.45); opacity: 0.25; animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5); }
+  50% { transform: scaleX(1.1); opacity: 0.6; animation-timing-function: cubic-bezier(0, 0.5, 0.5, 1); }
+}
+.lm-ball {
+  transform-origin: 50% 100%;
+  animation: lm-ball-bounce 1s infinite;
+}
+.lm-ball-shadow {
+  animation: lm-ball-shadow 1s infinite;
+}
+.lm-ball-paused .lm-ball,
+.lm-ball-paused .lm-ball-shadow {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lm-ball,
+  .lm-ball-shadow {
+    animation: none;
+  }
+}
+
+/* Pause menu pop-in */
+@keyframes lm-pop {
+  from { opacity: 0; transform: scale(0.92) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.lm-pop {
+  animation: lm-pop 180ms ease-out;
+}
+
+/* Dark quiz: plain solid canvas (no dot texture) */
+.theme-dark [data-theme-scope] {
+  color-scheme: dark;
+}
+
+/* Paint the dark canvas before React mounts when a quiz page is refreshed */
+html.theme-dark-paint {
+  background-color: #1f1633;
+  color-scheme: dark;
+}
+
+/* Mobile question sheet: slide up + fade backdrop */
+@keyframes lm-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes lm-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.lm-sheet { animation: lm-sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.lm-fade { animation: lm-fade-in 180ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .lm-sheet, .lm-fade { animation: none; }
 }

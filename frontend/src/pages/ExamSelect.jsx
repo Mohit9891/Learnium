@@ -4,8 +4,8 @@ import { Play } from 'lucide-react';
 import api from '../api/axios';
 import SearchBar from '../components/SearchBar';
 import ProgressRing from '../components/ProgressRing';
-import Logo from '../components/Logo';
 import { CardSkeleton } from '../components/SkeletonLoader';
+import usePageMeta from '../hooks/usePageMeta';
 
 function examProgress(examId, chapters) {
   let attempted = 0;
@@ -20,6 +20,11 @@ function examProgress(examId, chapters) {
 }
 
 export default function ExamSelect() {
+  usePageMeta({
+    title: 'Choose your exam – Class 10, 12 & CUET practice',
+    description: 'Pick your class or exam and start solving previous-year questions with instant feedback. Free, no account needed.',
+    path: '/exams',
+  });
   const [exams, setExams] = useState([]);
   const [chapters, setChapters] = useState({});
   const [continueItem, setContinueItem] = useState(null);
@@ -46,9 +51,11 @@ export default function ExamSelect() {
   return (
     <div className="bg-white min-h-screen px-6 py-10">
       <div className="max-w-4xl mx-auto">
-        <Link to="/" className="inline-flex items-center gap-2 text-caption text-ink/60 hover:text-ink">
-          ← <Logo className="h-5 w-auto" />
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link to="/dashboard" className="inline-flex items-center gap-2 text-caption text-ink/60 hover:text-ink">
+            ← Home
+          </Link>
+        </div>
 
         <h1 className="font-display font-medium text-heading-xl text-ink-deep mt-4 mb-1">
           Which exam are you preparing for?
@@ -103,13 +110,10 @@ export default function ExamSelect() {
               <Link
                 key={exam._id}
                 to={`/exams/${exam._id}/subjects`}
-                className="bg-white rounded-xl p-6 border border-hairline-cloud hover:border-violet transition"
+                className="flex items-center justify-between gap-3 min-h-[88px] bg-white rounded-xl px-5 py-4 sm:px-6 border border-hairline-cloud hover:border-violet transition"
               >
-                <div className="flex items-start justify-between mb-4">
-                  <Logo className="w-10 h-10" rounded="rounded-md" />
-                  {pct > 0 && <ProgressRing value={pct} size={40} />}
-                </div>
-                <p className="font-display font-medium text-ink-deep text-heading-sm">{exam.name}</p>
+                <p className="min-w-0 break-words font-display font-medium text-ink-deep text-heading-sm">{exam.name}</p>
+                {pct > 0 && <ProgressRing value={pct} size={40} />}
               </Link>
             );
           })}

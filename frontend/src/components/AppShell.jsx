@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   BookOpen,
@@ -16,10 +16,16 @@ import {
   Settings,
   Flame,
   LogOut,
+  LogIn,
+  Menu,
+  X,
+  Shield,
+  UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
 import Logo from './Logo';
+import usePageMeta from '../hooks/usePageMeta';
 
 const SECTIONS = [
   {
@@ -65,9 +71,9 @@ function SoonChip() {
   );
 }
 
-function SidebarNav() {
+function SidebarNav({ onNavigate, className = 'flex-1 overflow-y-auto px-3 py-4' }) {
   return (
-    <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+    <nav className={`${className} space-y-6`}>
       {SECTIONS.map((section) => (
         <div key={section.title}>
           <p className="px-3 mb-2 text-micro-cap font-semibold uppercase tracking-[0.15em] text-ink/40">
@@ -89,6 +95,7 @@ function SidebarNav() {
                 <li key={label}>
                   <NavLink
                     to={to}
+                    onClick={onNavigate}
                     className={({ isActive }) =>
                       `flex items-center gap-3 px-3 py-2 rounded-md text-body-md transition ${
                         isActive
@@ -117,34 +124,164 @@ const TABS = [
   { to: '/mistakes', label: 'Mistakes', Icon: NotebookPen },
 ];
 
-function BottomTabs() {
+function BottomTabs({ onMore, moreActive }) {
+  const tab = (active) =>
+    `flex flex-col items-center gap-1 py-2.5 w-full text-micro-cap font-medium transition ${
+      active ? 'text-violet' : 'text-ink/50'
+    }`;
   return (
     <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-hairline-cloud">
       <ul className="flex">
         {TABS.map(({ to, label, Icon }) => (
           <li key={label} className="flex-1">
-            <NavLink
-              to={to}
-              className={({ isActive }) =>
-                `flex flex-col items-center gap-1 py-2.5 text-micro-cap font-medium transition ${
-                  isActive ? 'text-violet' : 'text-ink/50'
-                }`
-              }
-            >
+            <NavLink to={to} className={({ isActive }) => tab(isActive)}>
               <Icon size={20} />
               {label}
             </NavLink>
           </li>
         ))}
+        <li className="flex-1">
+          <button
+            type="button"
+            onClick={onMore}
+            aria-haspopup="dialog"
+            aria-current={moreActive ? 'page' : undefined}
+            className={`${tab(moreActive)} cursor-pointer`}
+          >
+            <Menu size={20} />
+            More
+          </button>
+        </li>
       </ul>
     </nav>
   );
 }
 
+// Phone/tablet "More" sheet: every sidebar destination, plus account actions.
+function MoreSheet({ open, onClose, user, isAdmin, onLogout }) {
+  const location = useLocation();
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    function onKey(e) {
+      if (e.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', onKey);
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onMq = () => mq.matches && onClose();
+    mq.addEventListener('change', onMq);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      mq.removeEventListener('change', onMq);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const row = 'flex items-center gap-3 px-3 py-2.5 rounded-md text-body-md transition';
+  return (
+    <div className="lg:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="All features">
+      <button
+        type="button"
+        aria-label="Close menu"
+        tabIndex={-1}
+        onClick={onClose}
+        className="lm-fade absolute inset-0 w-full h-full bg-night/60 backdrop-blur-[2px] cursor-default"
+      />
+      <div className="lm-sheet absolute inset-x-0 bottom-0 max-h-[85vh] flex flex-col bg-white border-t border-hairline-cloud rounded-t-xxl shadow-2xl">
+        <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-hairline-cool" aria-hidden="true" />
+        <div className="flex items-center justify-between px-5 pt-3 pb-1">
+          <p className="font-display font-semibold text-heading-sm text-ink-deep">All features</p>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-md text-ink/60 hover:bg-hairline-cloud/60 transition cursor-pointer"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <div className="overflow-y-auto pb-4">
+          <SidebarNav onNavigate={onClose} className="px-3 pt-2 pb-2 sm:grid sm:grid-cols-2 sm:gap-x-4 sm:space-y-0 sm:gap-y-6" />
+          <div className="px-3 pt-3 mt-2 border-t border-hairline-cloud space-y-1">
+            {isAdmin && (
+              <NavLink to="/admin" onClick={onClose} className={`${row} text-ink/70 hover:bg-hairline-cloud/50`}>
+                <Shield size={17} />
+                Admin
+              </NavLink>
+            )}
+            {user ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onLogout();
+                }}
+                className={`${row} w-full text-ink/60 hover:text-pink cursor-pointer`}
+              >
+                <LogOut size={17} />
+                Log out
+              </button>
+            ) : (
+              <>
+                <Link to="/login" state={{ from: location.pathname }} onClick={onClose} className={`${row} text-violet font-medium hover:bg-violet/10`}>
+                  <LogIn size={17} />
+                  Sign in
+                </Link>
+                <Link to="/register" onClick={onClose} className={`${row} text-ink/70 hover:bg-hairline-cloud/50`}>
+                  <UserPlus size={17} />
+                  Create account
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Small, low-key note shown inside the shell when a guest opens a page that
+// needs an account. The sidebar stays usable; Practice works without one.
+function GuestNote() {
+  const location = useLocation();
+  usePageMeta({ title: 'Home', description: 'Your Learnium study home.', noindex: true });
+  return (
+    <div className="px-6 py-10">
+      <div className="max-w-4xl mx-auto">
+        <p className="text-caption text-ink/60">
+          <Link to="/login" state={{ from: location.pathname }} className="text-violet font-medium hover:underline">
+            Sign in
+          </Link>{' '}
+          to see your dashboard and saved progress, or{' '}
+          <Link to="/register" className="text-violet font-medium hover:underline">
+            create an account
+          </Link>
+          .{' '}
+          <Link to="/exams" className="text-ink/60 underline hover:text-ink">
+            Practice without an account
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function AppShell({ children }) {
-  const { user, logout } = useAuth();
+  const { user, logout, loading, isAdmin } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [stats, setStats] = useState(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const closeMore = useCallback(() => setMoreOpen(false), []);
+  // "More" is the active tab on pages the bottom bar doesn't list.
+  const moreActive = moreOpen || !TABS.some((t) => location.pathname.startsWith(t.to));
 
   useEffect(() => {
     if (!user) return;
@@ -163,19 +300,32 @@ export default function AppShell({ children }) {
     <div className="bg-white min-h-screen lg:flex">
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex flex-col w-60 shrink-0 min-h-screen border-r border-hairline-cloud sticky top-0 h-screen">
-        <Link to="/" className="px-6 pt-5 pb-1 flex items-center gap-2">
-          <Logo className="h-7 w-auto" rounded="rounded-xs" />
-          <span className="font-brand font-extrabold text-lg text-brand lowercase tracking-tight">learnium</span>
-        </Link>
+        <div className="px-6 pt-5 pb-1 flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-2">
+            <Logo className="h-7 w-auto" rounded="rounded-xs" />
+            <span className="font-brand font-extrabold text-lg text-brand lowercase tracking-tight">learnium</span>
+          </Link>
+        </div>
         <SidebarNav />
         <div className="p-3 border-t border-hairline-cloud">
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-3 py-2 w-full rounded-md text-body-md text-ink/60 hover:text-pink transition"
-          >
-            <LogOut size={17} />
-            Log out
-          </button>
+          {user ? (
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-3 px-3 py-2 w-full rounded-md text-body-md text-ink/60 hover:text-pink transition"
+            >
+              <LogOut size={17} />
+              Log out
+            </button>
+          ) : (
+            <Link
+              to="/login"
+              state={{ from: location.pathname }}
+              className="flex items-center gap-3 px-3 py-2 w-full rounded-md text-body-md text-ink/60 hover:text-violet transition"
+            >
+              <LogIn size={17} />
+              Sign in
+            </Link>
+          )}
         </div>
       </aside>
 
@@ -183,10 +333,12 @@ export default function AppShell({ children }) {
         {/* Top bar */}
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-hairline-cloud">
           <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
-            <Link to="/" className="lg:hidden flex items-center gap-1.5">
-              <Logo className="h-6 w-auto" rounded="rounded-xs" />
-              <span className="font-brand font-extrabold text-brand lowercase tracking-tight">learnium</span>
-            </Link>
+            <div className="lg:hidden flex items-center gap-3">
+              <Link to="/" className="flex items-center gap-1.5">
+                <Logo className="h-6 w-auto" rounded="rounded-xs" />
+                <span className="font-brand font-extrabold text-brand lowercase tracking-tight">learnium</span>
+              </Link>
+            </div>
             <div className="hidden lg:block" />
             <div className="flex items-center gap-2 sm:gap-3">
               {stats && stats.streak > 0 && (
@@ -200,6 +352,16 @@ export default function AppShell({ children }) {
                   {stats.accuracy}% acc
                 </span>
               )}
+              {!loading && !user && (
+                <Link
+                  to="/login"
+                  state={{ from: location.pathname }}
+                  className="text-caption font-medium text-violet hover:underline"
+                >
+                  Sign in
+                </Link>
+              )}
+              {user && (
               <Link
                 to="/profile"
                 title={user?.email || 'Profile'}
@@ -207,15 +369,25 @@ export default function AppShell({ children }) {
               >
                 {(user?.name || 'S').charAt(0).toUpperCase()}
               </Link>
+              )}
             </div>
           </div>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 pb-20 lg:pb-0">{children}</main>
+        <main className="flex-1 pb-20 lg:pb-0">
+          {loading ? (
+            <p className="px-6 py-10 text-caption text-ink/50">Loading...</p>
+          ) : user ? (
+            children
+          ) : (
+            <GuestNote />
+          )}
+        </main>
       </div>
 
-      <BottomTabs />
+      <BottomTabs onMore={() => setMoreOpen(true)} moreActive={moreActive} />
+      <MoreSheet open={moreOpen} onClose={closeMore} user={user} isAdmin={isAdmin} onLogout={handleLogout} />
     </div>
   );
 }

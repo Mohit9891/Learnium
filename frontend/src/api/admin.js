@@ -23,6 +23,11 @@ export const adminApi = {
   updateQuestion: (id, payload) => api.patch(`/admin/questions/${id}`, payload).then((r) => r.data),
   deleteQuestion: (id) => api.delete(`/admin/questions/${id}`).then((r) => r.data),
   bulkQuestions: (payload) => api.post('/admin/questions/bulk', payload).then((r) => r.data),
+
+  // Question reports from students/guests. status: 'open' | 'resolved' | 'all'
+  listReports: (params = {}) => api.get('/admin/reports', { params }).then((r) => r.data),
+  setReportStatus: (id, status) => api.patch(`/admin/reports/${id}`, { status }).then((r) => r.data),
+  dismissReport: (id) => api.delete(`/admin/reports/${id}`).then((r) => r.data),
   importCsv: (file) => {
     const form = new FormData();
     form.append('file', file);

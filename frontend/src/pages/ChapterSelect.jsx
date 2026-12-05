@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../api/axios';
 import SearchBar from '../components/SearchBar';
 import ProgressRing from '../components/ProgressRing';
 import { RowSkeleton } from '../components/SkeletonLoader';
+import usePageMeta from '../hooks/usePageMeta';
 
 export default function ChapterSelect() {
+  usePageMeta({
+    title: 'Choose a chapter',
+    description: 'Chapter-wise previous-year question practice with instant feedback on Learnium.',
+  });
   const { subjectId } = useParams();
+  const navigate = useNavigate();
   const [chapters, setChapters] = useState([]);
   const [progress, setProgress] = useState({});
   const [query, setQuery] = useState('');
@@ -34,9 +40,20 @@ export default function ChapterSelect() {
   return (
     <div className="bg-white min-h-screen px-6 py-10">
       <div className="max-w-4xl mx-auto">
-        <Link to="/exams" className="text-caption text-ink/60 hover:text-ink">
-          ← Back
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            to="/exams"
+            onClick={(e) => {
+              // Go back to this exam's subject list when we came from there.
+              if (window.history.state?.idx > 0) {
+                e.preventDefault();
+                navigate(-1);
+              }
+            }}
+            className="text-caption text-ink/60 hover:text-ink">
+            ← Back
+          </Link>
+        </div>
 
         <h1 className="font-display font-medium text-heading-xl text-ink-deep mt-4 mb-1">
           Choose a chapter

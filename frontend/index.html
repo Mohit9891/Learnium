@@ -2,6 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Apply the saved quiz theme before first paint (dark mode is quiz-only).
+      try {
+        if (localStorage.getItem('learnium_theme') === 'dark') {
+          document.documentElement.classList.add('theme-dark');
+          // Only quiz screens are themed; paint their dark canvas early to avoid a flash.
+          if (/\/solve\/?$|^\/mocks\/run/.test(location.pathname)) {
+            document.documentElement.classList.add('theme-dark-paint');
+          }
+        }
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -10,10 +22,81 @@
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&family=Ubuntu+Mono:wght@400;700&family=Nunito:wght@700;800&display=swap"
       rel="stylesheet"
     />
-    <title>Learnium</title>
+    <title>Learnium – Free PYQ Practice for Class 10, 12 &amp; CUET</title>
+    <meta
+      name="description"
+      content="Practice previous-year questions (PYQs) for Class 10, Class 12 and CUET free, with instant feedback, mock tests, a mistake notebook and study plans. No sign-up needed to start."
+    />
+    <meta
+      name="keywords"
+      content="PYQ practice, previous year questions, CBSE Class 12 physics, Class 10, CUET preparation, mock tests, NCERT questions, online quiz, mistake notebook, study plan"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#1f1633" />
+    <link rel="canonical" href="https://www.learnium.in/" />
+    <link rel="apple-touch-icon" href="/learniumlogo.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Learnium" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://www.learnium.in/" />
+    <meta property="og:title" content="Learnium – Study smarter, not longer" />
+    <meta
+      property="og:description"
+      content="Free interactive PYQ practice, mock tests and a personal mistake notebook for Class 10, 12 and CUET students. Jump in without an account."
+    />
+    <meta property="og:image" content="https://www.learnium.in/learniumlogo.png" />
+    <meta property="og:image:alt" content="Learnium logo" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Learnium – Study smarter, not longer" />
+    <meta
+      name="twitter:description"
+      content="Free interactive PYQ practice, mock tests and a personal mistake notebook for Class 10, 12 and CUET students."
+    />
+    <meta name="twitter:image" content="https://www.learnium.in/learniumlogo.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "EducationalOrganization",
+            "@id": "https://www.learnium.in/#org",
+            "name": "Learnium",
+            "url": "https://www.learnium.in/",
+            "logo": "https://www.learnium.in/learniumlogo.png"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.learnium.in/#website",
+            "name": "Learnium",
+            "url": "https://www.learnium.in/",
+            "publisher": { "@id": "https://www.learnium.in/#org" },
+            "inLanguage": "en-IN"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "Learnium",
+            "url": "https://www.learnium.in/",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Any",
+            "description": "Interactive previous-year question practice, mock tests and mistake tracking for Class 10, Class 12 and CUET students.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+            "audience": { "@type": "EducationalAudience", "educationalRole": "student" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      Learnium is a free PYQ practice platform for Class 10, Class 12 and CUET students. Please enable
+      JavaScript to start practicing.
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

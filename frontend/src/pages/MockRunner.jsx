@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Flag } from 'lucide-react';
+import { Flag, Pause, SkipForward } from 'lucide-react';
 import api from '../api/axios';
 import QuestionCard from '../components/QuestionCard';
-
-function fmt(sec) {
-  const m = Math.floor(Math.max(0, sec) / 60);
-  const s = Math.max(0, sec) % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
+import QuestionNavPanel, { QuestionNavButton, QuestionNavSheet } from '../components/QuestionNavPanel';
+import BouncingBallTimer, { formatClock } from '../components/BouncingBallTimer';
+import PauseMenu from '../components/PauseMenu';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function MockRunner() {
   const { state } = useLocation();
@@ -22,7 +20,14 @@ export default function MockRunner() {
   const [answers, setAnswers] = useState({});
   const [marked, setMarked] = useState({});
   const [left, setLeft] = useState(totalSec);
+  const [skipped, setSkipped] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const closeNav = useCallback(() => setNavOpen(false), []);
+  const [runKey, setRunKey] = useState(0);
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
   const doneRef = useRef(false);
 
   async function finish(currentAnswers) {
@@ -73,6 +78,7 @@ export default function MockRunner() {
     if (!questions.length) return;
     setLeft(totalSec);
     const timer = setInterval(() => {
+      if (pausedRef.current) return;
       setLeft((s) => {
         if (s <= 1) {
           clearInterval(timer);
@@ -89,12 +95,27 @@ export default function MockRunner() {
   const answersRef = useRef(answers);
   answersRef.current = answers;
 
+  const pause = useCallback(() => setPaused(true), []);
+  const resume = useCallback(() => {
+    setPaused(false);
+    setRunKey((k) => k + 1);
+  }, []);
+
+  useEffect(() => {
+    if (paused || submitting || navOpen || !questions.length) return undefined;
+    function onKey(e) {
+      if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') pause();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [paused, submitting, navOpen, questions.length, pause]);
+
   if (!session || !questions.length) {
     return (
-      <div className="bg-white min-h-screen flex items-center justify-center px-4">
+      <div data-theme-scope className="bg-white dark:bg-canvas-dark min-h-screen flex items-center justify-center px-4">
         <div className="text-center">
-          <p className="text-ink/60 mb-4">No active mock. Start one first — a refresh clears the session.</p>
-          <Link to="/mocks" className="text-violet font-medium">
+          <p className="text-ink/60 dark:text-white/60 mb-4">No active mock. Start one first — a refresh clears the session.</p>
+          <Link to="/mocks" className="text-violet dark:text-[#b3a8ff] font-medium">
             ← Back to mocks
           </Link>
         </div>
@@ -105,102 +126,145 @@ export default function MockRunner() {
   const q = questions[index];
   const low = left < 600;
   const answeredCount = Object.keys(answers).length;
+  const isLast = index === questions.length - 1;
+
+  const statuses = questions.map((item) => {
+    if (marked[item._id]) return 'marked';
+    if (answers[item._id]) return 'answered';
+    if (skipped[item._id]) return 'skipped';
+    return 'unanswered';
+  });
+
+  function handleSkip() {
+    if (!answers[q._id]) setSkipped((prev) => ({ ...prev, [q._id]: true }));
+    if (!isLast) setIndex((i) => i + 1);
+  }
+
+  const submitButton = (
+    <button
+      type="button"
+      onClick={() => finish(answers)}
+      disabled={submitting}
+      className="w-full px-6 py-2.5 rounded-md bg-lime text-ink-deep text-sm font-bold uppercase tracking-[0.2px] hover:brightness-95 transition disabled:opacity-50"
+    >
+      {submitting ? 'Submitting...' : `Submit (${answeredCount}/${questions.length})`}
+    </button>
+  );
 
   return (
-    <div className="bg-white min-h-screen px-4 py-6">
-      <div className="max-w-3xl mx-auto">
-        <div className="mb-2">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-caption font-medium text-ink/60">
-              {session.chapterName} · Q {index + 1}/{questions.length}
-            </span>
-            <span
-              className={`font-code font-bold ${low ? 'text-pink' : 'text-ink-deep'}`}
-              role="timer"
-            >
-              {fmt(left)}
-            </span>
+    <div data-theme-scope className="bg-white dark:bg-canvas-dark min-h-screen px-4 py-6">
+      <div className="max-w-3xl lg:max-w-6xl mx-auto lg:flex lg:gap-8">
+        <div className="flex-1 min-w-0">
+          <div className="mb-2">
+            <div className="flex items-center justify-between gap-3 mb-1">
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={pause}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-hairline-cool dark:border-hairline-violet text-caption font-medium text-ink/70 dark:text-white/70 hover:border-violet dark:hover:border-lime hover:text-ink dark:hover:text-white transition"
+                >
+                  <Pause size={14} /> Pause
+                </button>
+                <ThemeToggle />
+                <QuestionNavButton current={index} total={questions.length} onClick={() => setNavOpen(true)} />
+              </div>
+              <span className="min-w-0 text-caption font-medium text-ink/60 dark:text-white/60 truncate">
+                {session.chapterName} · Q {index + 1}/{questions.length}
+              </span>
+              <BouncingBallTimer seconds={left} paused={paused} warn={low} runKey={runKey} label="Time left" />
+            </div>
+            <div className="h-1.5 rounded-full bg-hairline-cloud/70 dark:bg-white/10 overflow-hidden">
+              <div
+                className={`h-full rounded-full ${low ? 'bg-pink' : 'bg-violet'}`}
+                style={{ width: `${(left / totalSec) * 100}%` }}
+              />
+            </div>
           </div>
-          <div className="h-1.5 rounded-full bg-hairline-cloud/70 overflow-hidden">
-            <div
-              className={`h-full rounded-full ${low ? 'bg-pink' : 'bg-violet'}`}
-              style={{ width: `${(left / totalSec) * 100}%` }}
-            />
-          </div>
-        </div>
 
-        <div className="flex flex-wrap gap-1.5 my-4" aria-label="Question palette">
-          {questions.map((item, i) => {
-            const has = answers[item._id];
-            const isMarked = marked[item._id];
-            return (
+          <div className="h-4" />
+
+
+          <QuestionCard
+            question={q}
+            selectedOption={answers[q._id] || null}
+            feedback={null}
+            disabled={submitting}
+            onSelect={(opt) => {
+              setAnswers((prev) => ({ ...prev, [q._id]: opt }));
+              setSkipped((prev) => ({ ...prev, [q._id]: false }));
+            }}
+          />
+
+          <div className="flex flex-wrap items-center gap-2 mt-4">
+            <button
+              onClick={() => setMarked((prev) => ({ ...prev, [q._id]: !prev[q._id] }))}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-md border text-sm font-medium transition ${
+                marked[q._id]
+                  ? 'border-pink text-pink bg-pink/10'
+                  : 'border-hairline-cool dark:border-hairline-violet text-ink/60 dark:text-white/60 hover:border-violet dark:hover:border-lime'
+              }`}
+            >
+              <Flag size={14} />
+              {marked[q._id] ? 'Marked' : 'Mark for review'}
+            </button>
+            <span className="flex-1" />
+            {index > 0 && (
               <button
-                key={item._id}
-                onClick={() => setIndex(i)}
-                title={`Question ${i + 1}${has ? ' (answered)' : ''}${isMarked ? ' (marked)' : ''}`}
-                className={`w-8 h-8 rounded-md font-code text-sm transition border ${
-                  i === index
-                    ? 'border-ink-deep font-bold'
-                    : has
-                      ? 'bg-violet text-white border-violet'
-                      : isMarked
-                        ? 'bg-pink/15 text-pink border-pink'
-                        : 'border-hairline-cool text-ink/50 hover:border-violet'
-                }`}
+                onClick={() => setIndex((i) => i - 1)}
+                className="px-4 py-2 rounded-md border border-hairline-cool dark:border-hairline-violet text-sm hover:border-violet dark:hover:border-lime transition"
               >
-                {i + 1}
+                Prev
               </button>
-            );
-          })}
+            )}
+            {!answers[q._id] && !isLast && (
+              <button
+                onClick={handleSkip}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-hairline-cool dark:border-hairline-violet text-sm text-ink/70 dark:text-white/70 hover:border-violet dark:hover:border-lime transition"
+              >
+                Skip <SkipForward size={14} />
+              </button>
+            )}
+            {!isLast ? (
+              <button
+                onClick={() => setIndex((i) => i + 1)}
+                className="px-6 py-2 rounded-md bg-primary dark:bg-lime dark:text-ink-deep text-white text-sm font-bold uppercase tracking-[0.2px] hover:bg-ink-press dark:hover:bg-lime dark:hover:brightness-95 transition"
+              >
+                Next
+              </button>
+            ) : (
+              <div className="lg:hidden">{submitButton}</div>
+            )}
+          </div>
         </div>
 
-        <QuestionCard
-          question={q}
-          selectedOption={answers[q._id] || null}
-          feedback={null}
-          disabled={submitting}
-          onSelect={(opt) => setAnswers((prev) => ({ ...prev, [q._id]: opt }))}
+        <QuestionNavPanel
+          statuses={statuses}
+          current={index}
+          onJump={setIndex}
+          legend={['answered', 'marked', 'skipped', 'unanswered']}
+          footer={submitButton}
         />
-
-        <div className="flex flex-wrap items-center gap-2 mt-4">
-          <button
-            onClick={() => setMarked((prev) => ({ ...prev, [q._id]: !prev[q._id] }))}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-md border text-sm font-medium transition ${
-              marked[q._id]
-                ? 'border-pink text-pink bg-pink/10'
-                : 'border-hairline-cool text-ink/60 hover:border-violet'
-            }`}
-          >
-            <Flag size={14} />
-            {marked[q._id] ? 'Marked' : 'Mark for review'}
-          </button>
-          <span className="flex-1" />
-          {index > 0 && (
-            <button
-              onClick={() => setIndex((i) => i - 1)}
-              className="px-4 py-2 rounded-md border border-hairline-cool text-sm hover:border-violet transition"
-            >
-              Prev
-            </button>
-          )}
-          {index < questions.length - 1 ? (
-            <button
-              onClick={() => setIndex((i) => i + 1)}
-              className="px-6 py-2 rounded-md bg-primary text-white text-sm font-bold uppercase tracking-[0.2px] hover:bg-ink-press transition"
-            >
-              Next
-            </button>
-          ) : (
-            <button
-              onClick={() => finish(answers)}
-              disabled={submitting}
-              className="px-6 py-2 rounded-md bg-lime text-ink-deep text-sm font-bold uppercase tracking-[0.2px] hover:brightness-95 transition disabled:opacity-50"
-            >
-              {submitting ? 'Submitting...' : `Submit (${answeredCount}/${questions.length})`}
-            </button>
-          )}
-        </div>
       </div>
+
+      <QuestionNavSheet
+        open={navOpen && !paused && !submitting}
+        onClose={closeNav}
+        statuses={statuses}
+        current={index}
+        onJump={setIndex}
+        legend={['answered', 'marked', 'skipped', 'unanswered']}
+        footer={submitButton}
+      />
+
+      <PauseMenu
+        open={paused && !submitting}
+        onResume={resume}
+        onQuit={() => navigate('/mocks')}
+        quitLabel="Quit mock"
+        stats={`${answeredCount}/${questions.length} answered · ${formatClock(left)} left`}
+      >
+        <p className="text-caption text-on-dark-muted mb-4">The clock is stopped. Quitting discards this attempt.</p>
+      </PauseMenu>
     </div>
   );
 }
