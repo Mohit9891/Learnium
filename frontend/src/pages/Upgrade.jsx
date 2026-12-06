@@ -101,6 +101,10 @@ export default function Upgrade() {
             )}
           </div>
 
+          <p className="mt-5 font-display font-bold text-heading-lg text-ink-deep">
+            ₹149 <span className="text-caption font-normal text-ink/50">only</span>
+          </p>
+
           <p className="mt-6 inline-flex items-start gap-2 rounded-md bg-lime/20 px-4 py-3 text-body-md font-medium text-ink-deep">
             <Clock size={18} className="mt-0.5 shrink-0" />
             {PAYMENT_NOTE}
