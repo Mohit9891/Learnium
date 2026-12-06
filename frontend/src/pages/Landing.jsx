@@ -153,13 +153,6 @@ export default function Landing() {
               </Link>
             )}
           </div>
-          {!user && (
-            <p className="text-body-md text-on-dark-muted max-w-md mx-auto lg:mx-0 mt-5">
-              <span className="text-white font-medium">No sign-up needed.</span> Anyone can enter and
-              start solving questions right away. Create an account whenever you want to save your
-              progress, streaks and mistakes.
-            </p>
-          )}
           <div className="text-caption text-on-dark-muted mt-6">
             Free forever plan · No credit card · Built for Class 10, 12 &amp; CUET students
           </div>
