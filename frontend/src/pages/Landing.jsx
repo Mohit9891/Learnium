@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import usePageMeta from '../hooks/usePageMeta';
 import LandingDemo from '../components/LandingDemo';
+import Logo from '../components/Logo';
 
 function Chip({ children }) {
   return (
@@ -109,8 +110,9 @@ export default function Landing() {
       {/* Nav */}
       <nav className="sticky top-0 z-50 bg-canvas-dark/90 backdrop-blur-md border-b border-transparent">
         <div className="max-w-[1152px] mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4">
-          <Link to="/" className="font-display font-bold text-xl py-1.5">
-            Learnium
+          <Link to="/" className="flex items-center gap-2 font-display font-bold text-xl py-1.5">
+            <Logo className="h-7 w-auto rounded-md ring-1 ring-white/15" />
+            <span>Learnium</span>
           </Link>
           <div className="hidden md:flex items-center gap-6 text-sm text-white/82">
             <a href="#features" className="py-2.5 hover:text-white transition">Features</a>
