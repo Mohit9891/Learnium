@@ -34,14 +34,7 @@ const SECTIONS = [
       { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard, match: ['/dashboard'] },
       { to: '/exams', label: 'Practice', Icon: BookOpen, match: ['/exams', '/subjects', '/chapters'] },
       { to: '/mocks', label: 'Mock Tests', Icon: ClipboardList, match: ['/mocks'] },
-      {
-        to: '/upgrade?feature=flashcards',
-        label: 'Flashcards',
-        Icon: Layers,
-        paid: true,
-        match: ['/upgrade'],
-        matchSearch: { feature: 'flashcards' },
-      },
+      { label: 'Flashcards', Icon: Layers, soon: true },
     ],
   },
   {
@@ -56,14 +49,7 @@ const SECTIONS = [
   {
     title: 'Tools',
     items: [
-      {
-        to: '/upgrade?feature=ai-tutor',
-        label: 'AI Tutor',
-        Icon: Bot,
-        paid: true,
-        match: ['/upgrade'],
-        matchSearch: { feature: 'ai-tutor' },
-      },
+      { label: 'AI Tutor', Icon: Bot, soon: true },
       { to: '/analysis', label: 'Topic Analyzer', Icon: TrendingUp, match: ['/analysis'] },
       { to: '/pyq', label: 'PYQ Explorer', Icon: FileSearch, match: ['/pyq'] },
     ],
@@ -81,8 +67,8 @@ function isPathActive(pathname, search, item) {
   const paths = item.match || (item.to ? [item.to.split('?')[0]] : []);
   const pathMatches = paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (!pathMatches) return false;
-  // Some links share a path and differ only by query (e.g. /upgrade?feature=…),
-  // so also require the listed query params to match.
+  // Some links can share a path and differ only by query params, so an item
+  // may require those params to match before it is highlighted.
   if (item.matchSearch) {
     const params = new URLSearchParams(search);
     return Object.entries(item.matchSearch).every(([key, value]) => params.get(key) === value);
@@ -92,7 +78,7 @@ function isPathActive(pathname, search, item) {
 
 function StatusChip({ label }) {
   return (
-    <span className="ml-auto text-micro-cap font-semibold uppercase tracking-wide text-violet bg-violet/10 border border-violet/30 rounded-xs px-1.5 py-0.5">
+    <span className="mt-1 inline-block text-micro-cap font-semibold uppercase tracking-wide text-violet bg-violet/10 border border-violet/30 rounded-xs px-1.5 py-0.5">
       {label}
     </span>
   );
@@ -109,17 +95,19 @@ function SidebarNav({ onNavigate, className = 'flex-1 overflow-y-auto px-3 py-4'
           </p>
           <ul className="space-y-1">
             {section.items.map((item) => {
-              const { to, label, Icon, soon, paid } = item;
+              const { to, label, Icon, soon } = item;
               if (soon || !to) {
                 return (
                   <li
                     key={label}
                     title="Coming soon"
-                    className="flex items-center gap-3 px-3 py-2 rounded-md text-ink/40 cursor-not-allowed select-none"
+                    className="flex items-start gap-3 px-3 py-2 rounded-md text-ink/40 cursor-not-allowed select-none"
                   >
-                    <Icon size={17} />
-                    <span className="text-body-md">{label}</span>
-                    <StatusChip label="Soon" />
+                    <Icon size={17} className="mt-0.5 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <span className="block text-body-md">{label}</span>
+                      <StatusChip label="Coming soon" />
+                    </div>
                   </li>
                 );
               }
@@ -138,7 +126,6 @@ function SidebarNav({ onNavigate, className = 'flex-1 overflow-y-auto px-3 py-4'
                   >
                     <Icon size={17} />
                     {label}
-                    {paid && <StatusChip label="Paid" />}
                   </Link>
                 </li>
               );
