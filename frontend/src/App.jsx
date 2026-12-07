@@ -1,35 +1,49 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import RequireAdmin from './components/RequireAdmin';
 import AppShell from './components/AppShell';
 import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import AuthCallback from './pages/AuthCallback';
-import ExamSelect from './pages/ExamSelect';
-import SubjectSelect from './pages/SubjectSelect';
-import ChapterSelect from './pages/ChapterSelect';
-import Solve from './pages/Solve';
-import Dashboard from './pages/Dashboard';
-import MistakeNotebook from './pages/MistakeNotebook';
-import PerformanceAnalysis from './pages/PerformanceAnalysis';
-import Suggestions from './pages/Suggestions';
-import MockTests from './pages/MockTests';
-import MockRunner from './pages/MockRunner';
-import MockResult from './pages/MockResult';
-import PYQExplorer from './pages/PYQExplorer';
-import RevisionPlanner from './pages/RevisionPlanner';
-import StudyPlan from './pages/StudyPlan';
-import Profile from './pages/Profile';
-import Settings from './pages/Settings';
-import AdminLayout from './pages/admin/AdminLayout';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminUsers from './pages/admin/AdminUsers';
-import AdminContent from './pages/admin/AdminContent';
-import AdminImport from './pages/admin/AdminImport';
+
+// Route-level code splitting: the landing page ships in the initial bundle,
+// every other screen loads on demand. This keeps the first paint small,
+// especially on mobile. (AppShell/ProtectedRoute stay eager because they wrap
+// most routes and are tiny.)
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const AuthCallback = lazy(() => import('./pages/AuthCallback'));
+const ExamSelect = lazy(() => import('./pages/ExamSelect'));
+const SubjectSelect = lazy(() => import('./pages/SubjectSelect'));
+const ChapterSelect = lazy(() => import('./pages/ChapterSelect'));
+const Solve = lazy(() => import('./pages/Solve'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const MistakeNotebook = lazy(() => import('./pages/MistakeNotebook'));
+const PerformanceAnalysis = lazy(() => import('./pages/PerformanceAnalysis'));
+const Suggestions = lazy(() => import('./pages/Suggestions'));
+const MockTests = lazy(() => import('./pages/MockTests'));
+const MockRunner = lazy(() => import('./pages/MockRunner'));
+const MockResult = lazy(() => import('./pages/MockResult'));
+const PYQExplorer = lazy(() => import('./pages/PYQExplorer'));
+const RevisionPlanner = lazy(() => import('./pages/RevisionPlanner'));
+const StudyPlan = lazy(() => import('./pages/StudyPlan'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Settings = lazy(() => import('./pages/Settings'));
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
+const AdminContent = lazy(() => import('./pages/admin/AdminContent'));
+const AdminImport = lazy(() => import('./pages/admin/AdminImport'));
+
+function RouteFallback() {
+  return (
+    <div className="bg-white min-h-screen flex items-center justify-center">
+      <p className="text-caption text-ink/50">Loading…</p>
+    </div>
+  );
+}
 
 function NotFound() {
   return (
@@ -48,6 +62,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
@@ -183,6 +198,7 @@ function App() {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
     </AuthProvider>
   );
