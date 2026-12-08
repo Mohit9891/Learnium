@@ -2,54 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import { Pencil } from 'lucide-react';
 import { adminApi } from '../../api/admin';
-
-const EMPTY_Q = {
-  questionText: '',
-  optionA: '',
-  optionB: '',
-  optionC: '',
-  optionD: '',
-  correctOption: 'A',
-  explanation: '',
-  difficulty: 'medium',
-  year: '',
-  tags: '',
-};
-
-function toPayload(chapterId, f) {
-  const options = [
-    { id: 'A', text: f.optionA },
-    { id: 'B', text: f.optionB },
-    { id: 'C', text: f.optionC },
-    ...(f.optionD ? [{ id: 'D', text: f.optionD }] : []),
-  ].filter((o) => o.text.trim());
-  return {
-    chapterId,
-    questionText: f.questionText.trim(),
-    options,
-    correctOption: f.correctOption,
-    explanation: f.explanation,
-    difficulty: f.difficulty,
-    year: f.year ? Number(f.year) : undefined,
-    tags: f.tags ? f.tags.split(';').map((t) => t.trim()).filter(Boolean) : [],
-  };
-}
-
-function fromDoc(q) {
-  const byId = Object.fromEntries((q.options || []).map((o) => [o.id, o.text]));
-  return {
-    questionText: q.questionText || '',
-    optionA: byId.A || '',
-    optionB: byId.B || '',
-    optionC: byId.C || '',
-    optionD: byId.D || '',
-    correctOption: q.correctOption || 'A',
-    explanation: q.explanation || '',
-    difficulty: q.difficulty || 'medium',
-    year: q.year || '',
-    tags: (q.tags || []).join(';'),
-  };
-}
+import QuestionForm, { EMPTY_Q, fromDoc, toPayload } from '../../components/admin/QuestionForm';
 
 export default function AdminContent() {
   const [exams, setExams] = useState([]);
@@ -78,7 +31,11 @@ export default function AdminContent() {
   }, []);
 
   useEffect(() => {
-    if (!examId) return;
+    if (!examId) {
+      setSubjects([]);
+      setSubjectId('');
+      return;
+    }
     api.get(`/exams/${examId}/subjects`).then((r) => {
       setSubjects(r.data.subjects || []);
       setSubjectId(r.data.subjects?.[0]?._id || '');
@@ -86,7 +43,11 @@ export default function AdminContent() {
   }, [examId, exams.length]);
 
   useEffect(() => {
-    if (!subjectId) return;
+    if (!subjectId) {
+      setChapters([]);
+      setChapterId('');
+      return;
+    }
     api.get(`/subjects/${subjectId}/chapters`).then((r) => {
       setChapters(r.data.chapters || []);
       setChapterId(r.data.chapters?.[0]?._id || '');
@@ -105,6 +66,11 @@ export default function AdminContent() {
   }
 
   useEffect(() => {
+    if (!chapterId) {
+      setQuestions([]);
+      setQTotal(0);
+      return;
+    }
     loadQuestions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapterId]);
@@ -326,39 +292,20 @@ export default function AdminContent() {
       </div>
 
       {editing && (
-        <div className="rounded-xxl border border-violet p-5 mb-4">
-          <h3 className="font-medium text-ink-deep mb-3">{editing === 'new' ? 'New question' : 'Edit question'}</h3>
-          <textarea value={form.questionText} onChange={(e) => setForm({ ...form, questionText: e.target.value })} placeholder="Question text" rows={2} className="w-full px-3 py-2 rounded-sm border border-hairline-cool mb-2" />
-          <div className="grid md:grid-cols-2 gap-2 mb-2">
-            {['optionA', 'optionB', 'optionC', 'optionD'].map((k) => (
-              <input key={k} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} placeholder={k} className="px-3 py-2 rounded-sm border border-hairline-cool font-code text-sm" />
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2 mb-3">
-            <select value={form.correctOption} onChange={(e) => setForm({ ...form, correctOption: e.target.value })} className="px-3 py-2 rounded-sm border border-hairline-cool text-sm">
-              {['A', 'B', 'C', 'D'].map((o) => <option key={o} value={o}>Correct: {o}</option>)}
-            </select>
-            <select value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value })} className="px-3 py-2 rounded-sm border border-hairline-cool text-sm">
-              <option value="easy">easy</option>
-              <option value="medium">medium</option>
-              <option value="hard">hard</option>
-            </select>
-            <input value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} placeholder="Year" className="px-3 py-2 rounded-sm border border-hairline-cool text-sm w-24" />
-            <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="tags; separated" className="flex-1 px-3 py-2 rounded-sm border border-hairline-cool text-sm" />
-          </div>
-          <textarea value={form.explanation} onChange={(e) => setForm({ ...form, explanation: e.target.value })} placeholder="Explanation" rows={2} className="w-full px-3 py-2 rounded-sm border border-hairline-cool mb-3" />
-          <div className="flex gap-2">
-            <button onClick={saveQuestion} className="px-4 py-2 rounded-md bg-primary text-white text-sm font-bold uppercase">Save</button>
-            <button onClick={() => setEditing(null)} className="px-4 py-2 rounded-md border border-hairline-cool text-sm">Cancel</button>
-          </div>
-        </div>
+        <QuestionForm
+          title={editing === 'new' ? 'New question' : 'Edit question'}
+          form={form}
+          setForm={setForm}
+          onSave={saveQuestion}
+          onCancel={() => setEditing(null)}
+        />
       )}
 
       <div className="space-y-2">
         {questions.map((q) => (
           <div key={q._id} className="rounded-md border border-hairline-cloud p-4">
             <p className="text-body-md text-ink-deep mb-1">{q.questionText}</p>
-            <p className="text-caption text-ink/50 mb-2">Correct: {q.correctOption} · {q.difficulty} · {(q.tags || []).join(', ')}</p>
+            <p className="text-caption text-ink/50 mb-2">Correct: {q.correctOption} · {q.difficulty}{q.figures?.length ? ` · ${q.figures.length} figure${q.figures.length === 1 ? '' : 's'}` : ''} · {(q.tags || []).join(', ')}</p>
             <div className="flex gap-3">
               <button onClick={() => startEdit(q)} className="text-caption font-medium text-violet hover:underline">Edit</button>
               <button onClick={() => removeQuestion(q._id)} className="text-caption font-medium text-pink hover:underline">Delete</button>

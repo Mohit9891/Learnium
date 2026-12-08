@@ -88,14 +88,10 @@ export default function SubjectSelect() {
               <Link
                 key={subject._id}
                 to={`/subjects/${subject._id}/chapters`}
-                className="bg-white rounded-xl p-6 border border-hairline-cloud hover:border-violet transition"
+                className="flex items-center justify-between gap-3 min-h-[88px] bg-white rounded-xl px-5 py-4 sm:px-6 border border-hairline-cloud hover:border-violet transition"
               >
-                {pct > 0 && (
-                  <div className="flex justify-end mb-3">
-                    <ProgressRing value={pct} size={40} />
-                  </div>
-                )}
-                <p className="font-display font-medium text-ink-deep text-heading-sm">{subject.name}</p>
+                <p className="min-w-0 break-words font-display font-medium text-ink-deep text-heading-sm">{subject.name}</p>
+                {pct > 0 && <ProgressRing value={pct} size={40} />}
               </Link>
             );
           })}

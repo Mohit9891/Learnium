@@ -291,6 +291,7 @@ async function updateQuestion(req, res, next) {
       difficulty: req.body.difficulty ?? existing.difficulty,
       year: req.body.year ?? existing.year,
       tags: req.body.tags ?? existing.tags,
+      figures: req.body.figures ?? existing.figures,
     };
     const errors = validateQuestionInput(merged);
     if (errors.length) return res.status(400).json({ message: 'Invalid question', errors });

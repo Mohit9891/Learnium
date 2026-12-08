@@ -21,8 +21,7 @@ export function QuestionSkeleton() {
 
 export function CardSkeleton() {
   return (
-    <div className="bg-white dark:bg-night rounded-xl p-6 border border-hairline-cloud dark:border-hairline-violet" aria-hidden="true">
-      <Shimmer className="h-10 w-10 rounded-md mb-4" />
+    <div className="flex items-center min-h-[88px] bg-white dark:bg-night rounded-xl px-5 py-4 sm:px-6 border border-hairline-cloud dark:border-hairline-violet" aria-hidden="true">
       <Shimmer className="h-5 w-3/4" />
     </div>
   );
