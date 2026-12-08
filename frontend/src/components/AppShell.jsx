@@ -31,47 +31,61 @@ const SECTIONS = [
   {
     title: 'Study',
     items: [
-      { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
-      { to: '/exams', label: 'Practice', Icon: BookOpen },
-      { to: '/mocks', label: 'Mock Tests', Icon: ClipboardList },
-      { to: null, label: 'Flashcards', Icon: Layers, soon: true },
+      { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard, match: ['/dashboard'] },
+      { to: '/exams', label: 'Practice', Icon: BookOpen, match: ['/exams', '/subjects', '/chapters'] },
+      { to: '/mocks', label: 'Mock Tests', Icon: ClipboardList, match: ['/mocks'] },
+      { label: 'Flashcards', Icon: Layers, soon: true },
     ],
   },
   {
     title: 'My Learning',
     items: [
-      { to: '/mistakes', label: 'Mistake Notebook', Icon: NotebookPen },
-      { to: '/revision', label: 'Revision Planner', Icon: CalendarCheck },
-      { to: '/suggestions', label: 'AI Suggestions', Icon: Sparkles },
-      { to: '/plan', label: 'Study Plan', Icon: ListChecks },
+      { to: '/mistakes', label: 'Mistake Notebook', Icon: NotebookPen, match: ['/mistakes'] },
+      { to: '/revision', label: 'Revision Planner', Icon: CalendarCheck, match: ['/revision'] },
+      { to: '/suggestions', label: 'AI Suggestions', Icon: Sparkles, match: ['/suggestions'] },
+      { to: '/plan', label: 'Study Plan', Icon: ListChecks, match: ['/plan'] },
     ],
   },
   {
     title: 'Tools',
     items: [
-      { to: null, label: 'AI Tutor', Icon: Bot, soon: true },
-      { to: '/analysis', label: 'Topic Analyzer', Icon: TrendingUp },
-      { to: '/pyq', label: 'PYQ Explorer', Icon: FileSearch },
+      { label: 'AI Tutor', Icon: Bot, soon: true },
+      { to: '/analysis', label: 'Topic Analyzer', Icon: TrendingUp, match: ['/analysis'] },
+      { to: '/pyq', label: 'PYQ Explorer', Icon: FileSearch, match: ['/pyq'] },
     ],
   },
   {
     title: 'Account',
     items: [
-      { to: '/profile', label: 'Profile', Icon: User },
-      { to: '/settings', label: 'Settings', Icon: Settings },
+      { to: '/profile', label: 'Profile', Icon: User, match: ['/profile'] },
+      { to: '/settings', label: 'Settings', Icon: Settings, match: ['/settings'] },
     ],
   },
 ];
 
-function SoonChip() {
+function isPathActive(pathname, search, item) {
+  const paths = item.match || (item.to ? [item.to.split('?')[0]] : []);
+  const pathMatches = paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  if (!pathMatches) return false;
+  // Some links can share a path and differ only by query params, so an item
+  // may require those params to match before it is highlighted.
+  if (item.matchSearch) {
+    const params = new URLSearchParams(search);
+    return Object.entries(item.matchSearch).every(([key, value]) => params.get(key) === value);
+  }
+  return true;
+}
+
+function StatusChip({ label }) {
   return (
-    <span className="ml-auto text-micro-cap font-semibold uppercase tracking-wide text-violet bg-violet/10 border border-violet/30 rounded-xs px-1.5 py-0.5">
-      Soon
+    <span className="mt-1 inline-block text-micro-cap font-semibold uppercase tracking-wide text-violet bg-violet/10 border border-violet/30 rounded-xs px-1.5 py-0.5">
+      {label}
     </span>
   );
 }
 
 function SidebarNav({ onNavigate, className = 'flex-1 overflow-y-auto px-3 py-4' }) {
+  const { pathname, search } = useLocation();
   return (
     <nav className={`${className} space-y-6`}>
       {SECTIONS.map((section) => (
@@ -80,36 +94,42 @@ function SidebarNav({ onNavigate, className = 'flex-1 overflow-y-auto px-3 py-4'
             {section.title}
           </p>
           <ul className="space-y-1">
-            {section.items.map(({ to, label, Icon, soon }) =>
-              soon || !to ? (
-                <li
-                  key={label}
-                  title="Coming soon"
-                  className="flex items-center gap-3 px-3 py-2 rounded-md text-ink/40 cursor-not-allowed select-none"
-                >
-                  <Icon size={17} />
-                  <span className="text-body-md">{label}</span>
-                  <SoonChip />
-                </li>
-              ) : (
+            {section.items.map((item) => {
+              const { to, label, Icon, soon } = item;
+              if (soon || !to) {
+                return (
+                  <li
+                    key={label}
+                    title="Coming soon"
+                    className="flex items-start gap-3 px-3 py-2 rounded-md text-ink/40 cursor-not-allowed select-none"
+                  >
+                    <Icon size={17} className="mt-0.5 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <span className="block text-body-md">{label}</span>
+                      <StatusChip label="Coming soon" />
+                    </div>
+                  </li>
+                );
+              }
+              const active = isPathActive(pathname, search, item);
+              return (
                 <li key={label}>
-                  <NavLink
+                  <Link
                     to={to}
                     onClick={onNavigate}
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 px-3 py-2 rounded-md text-body-md transition ${
-                        isActive
-                          ? 'bg-violet/10 text-ink-deep font-medium border border-violet/30'
-                          : 'text-ink/70 hover:text-ink hover:bg-hairline-cloud/50'
-                      }`
-                    }
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-md text-body-md transition ${
+                      active
+                        ? 'bg-violet/10 text-ink-deep font-medium border border-violet/30'
+                        : 'text-ink/70 hover:text-ink hover:bg-hairline-cloud/50'
+                    }`}
                   >
                     <Icon size={17} />
                     {label}
-                  </NavLink>
+                  </Link>
                 </li>
-              )
-            )}
+              );
+            })}
           </ul>
         </div>
       ))}
@@ -118,13 +138,14 @@ function SidebarNav({ onNavigate, className = 'flex-1 overflow-y-auto px-3 py-4'
 }
 
 const TABS = [
-  { to: '/exams', label: 'Practice', Icon: BookOpen },
-  { to: '/dashboard', label: 'Home', Icon: LayoutDashboard },
-  { to: '/mocks', label: 'Mocks', Icon: ClipboardList },
-  { to: '/mistakes', label: 'Mistakes', Icon: NotebookPen },
+  { to: '/exams', label: 'Practice', Icon: BookOpen, match: ['/exams', '/subjects', '/chapters'] },
+  { to: '/dashboard', label: 'Home', Icon: LayoutDashboard, match: ['/dashboard'] },
+  { to: '/mocks', label: 'Mocks', Icon: ClipboardList, match: ['/mocks'] },
+  { to: '/mistakes', label: 'Mistakes', Icon: NotebookPen, match: ['/mistakes'] },
 ];
 
 function BottomTabs({ onMore, moreActive }) {
+  const { pathname, search } = useLocation();
   const tab = (active) =>
     `flex flex-col items-center gap-1 py-2.5 w-full text-micro-cap font-medium transition ${
       active ? 'text-violet' : 'text-ink/50'
@@ -132,14 +153,18 @@ function BottomTabs({ onMore, moreActive }) {
   return (
     <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-hairline-cloud">
       <ul className="flex">
-        {TABS.map(({ to, label, Icon }) => (
-          <li key={label} className="flex-1">
-            <NavLink to={to} className={({ isActive }) => tab(isActive)}>
-              <Icon size={20} />
-              {label}
-            </NavLink>
-          </li>
-        ))}
+        {TABS.map((item) => {
+          const { to, label, Icon } = item;
+          const active = isPathActive(pathname, search, item);
+          return (
+            <li key={label} className="flex-1">
+              <Link to={to} aria-current={active ? 'page' : undefined} className={tab(active)}>
+                <Icon size={20} />
+                {label}
+              </Link>
+            </li>
+          );
+        })}
         <li className="flex-1">
           <button
             type="button"
@@ -273,7 +298,7 @@ function GuestNote() {
   );
 }
 
-export default function AppShell({ children }) {
+export default function AppShell({ children, allowGuest = false }) {
   const { user, logout, loading, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -281,7 +306,7 @@ export default function AppShell({ children }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const closeMore = useCallback(() => setMoreOpen(false), []);
   // "More" is the active tab on pages the bottom bar doesn't list.
-  const moreActive = moreOpen || !TABS.some((t) => location.pathname.startsWith(t.to));
+  const moreActive = moreOpen || !TABS.some((t) => isPathActive(location.pathname, location.search, t));
 
   useEffect(() => {
     if (!user) return;
@@ -378,7 +403,7 @@ export default function AppShell({ children }) {
         <main className="flex-1 pb-20 lg:pb-0">
           {loading ? (
             <p className="px-6 py-10 text-caption text-ink/50">Loading...</p>
-          ) : user ? (
+          ) : user || allowGuest ? (
             children
           ) : (
             <GuestNote />

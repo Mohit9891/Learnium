@@ -14,10 +14,15 @@
         }
       } catch (e) {}
     </script>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
+    <link rel="shortcut icon" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Warm up DNS/TLS to the API while the app boots, so the first
+         /auth/me and data fetch doesn't pay the handshake cost. -->
+    <link rel="preconnect" href="https://learnium-wxsl.onrender.com" crossorigin />
+    <link rel="dns-prefetch" href="https://learnium-wxsl.onrender.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&family=Ubuntu+Mono:wght@400;700&family=Nunito:wght@700;800&display=swap"
       rel="stylesheet"

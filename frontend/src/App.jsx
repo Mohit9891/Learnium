@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -49,6 +50,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
@@ -59,11 +61,12 @@ function App() {
 
           {/* Public — anyone can browse and solve without signing in.
               Anonymous attempts are graded but not stored (tracked:false);
-              sign-in enables progress, streaks, bookmarks, and mistakes. */}
-          <Route path="/exams" element={<ExamSelect />} />
-          <Route path="/exams/:examId/subjects" element={<SubjectSelect />} />
-          <Route path="/subjects/:subjectId/chapters" element={<ChapterSelect />} />
-          <Route path="/chapters/:chapterId/solve" element={<Solve />} />
+              sign-in enables progress, streaks, bookmarks, and mistakes.
+              allowGuest keeps the sidebar visible for guests too. */}
+          <Route path="/exams" element={<AppShell allowGuest><ExamSelect /></AppShell>} />
+          <Route path="/exams/:examId/subjects" element={<AppShell allowGuest><SubjectSelect /></AppShell>} />
+          <Route path="/subjects/:subjectId/chapters" element={<AppShell allowGuest><ChapterSelect /></AppShell>} />
+          <Route path="/chapters/:chapterId/solve" element={<AppShell allowGuest><Solve /></AppShell>} />
 
           {/* Protected — study shell with sidebar + top bar + mobile tabs */}
           <Route
@@ -110,7 +113,9 @@ function App() {
             path="/mocks/run"
             element={
               <ProtectedRoute>
-                <MockRunner />
+                <AppShell>
+                  <MockRunner />
+                </AppShell>
               </ProtectedRoute>
             }
           />
@@ -118,7 +123,9 @@ function App() {
             path="/mocks/result"
             element={
               <ProtectedRoute>
-                <MockResult />
+                <AppShell>
+                  <MockResult />
+                </AppShell>
               </ProtectedRoute>
             }
           />
@@ -162,7 +169,6 @@ function App() {
                 </AppShell>
             }
           />
-
           {/* Admin — requires role=admin (see RequireAdmin + ADMIN_EMAILS bootstrap) */}
           <Route
             path="/admin"
@@ -181,6 +187,7 @@ function App() {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
     </AuthProvider>
   );

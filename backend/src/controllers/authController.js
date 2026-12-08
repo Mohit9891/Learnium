@@ -108,8 +108,9 @@ module.exports = { register, login, getMe, generateToken, forgotPassword, resetP
 
 // POST /api/auth/forgot-password { email }
 // Always 200 (no account enumeration). Creates a single-use token valid 1h.
-// Sends a reset-email with a single-use link. Falls back to console.log
-// if SMTP env vars aren't set.
+// Sends a reset-email with a single-use link (Brevo/Resend API or SMTP).
+// Responds immediately and sends the email in the background so a slow or
+// blocked email provider can never hang the request.
 async function forgotPassword(req, res, next) {
   try {
     let { email } = req.body || {};
@@ -119,7 +120,9 @@ async function forgotPassword(req, res, next) {
     }
 
     const user = await User.findOne({ email });
-    if (user && user.passwordHash) {
+    // Send a link for any registered account. Google-only users have no
+    // passwordHash yet, but the reset link lets them set one (see resetPassword).
+    if (user) {
       const raw = crypto.randomBytes(32).toString('hex');
       user.resetPasswordToken = crypto.createHash('sha256').update(raw).digest('hex');
       user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000);
@@ -152,16 +155,17 @@ async function forgotPassword(req, res, next) {
         text: `Reset your password\n\nHello ${user.name || 'there'}\n\nSomeone requested a password reset for your Learnium account.\nClick the link below to choose a new password:\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email. The link will expire in 1 hour.\n— The Learnium Team`,
       };
 
-      // Try to send the email; if SMTP not configured, log the URL for manual use
-      try {
-        await require('../config/email').sendMail(emailInfo);
-        console.log(`📧 Password reset email sent to ${user.email}`);
-      } catch (emailErr) {
-        console.warn('⚠️ Email send failed, logging reset URL for manual use:', emailErr.message);
-        console.log(`Password reset requested for ${user.email}: ${resetUrl}`);
-      }
-
-      return res.json({ message: 'If an account exists for this email, a reset link has been sent.' });
+      // Respond first so the UI is instant even if the email provider is slow.
+      // The email is sent in the background; on failure we log the reset URL.
+      res.json({ message: 'If an account exists for this email, a reset link has been sent.' });
+      Promise.resolve()
+        .then(() => require('../config/email').sendMail(emailInfo))
+        .then(() => console.log(`📧 Password reset email sent to ${user.email}`))
+        .catch((emailErr) => {
+          console.warn('⚠️ Email send failed, logging reset URL for manual use:', emailErr.message);
+          console.log(`Password reset requested for ${user.email}: ${resetUrl}`);
+        });
+      return;
     }
     res.json({ message: 'If an account exists for this email, a reset link has been sent.' });
   } catch (err) {
