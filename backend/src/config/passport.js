@@ -70,7 +70,18 @@ if (credsValid) {
             }
             if (isAdminEmail(profileEmail)) existingUser.role = 'admin';
 
-            await existingUser.save();
+            try {
+              await existingUser.save();
+            } catch (err) {
+              // googleId already owned by another account (data conflict).
+              if (err && (err.code === 11000 || err.codeName === 'E11000')) {
+                const byGoogleId = await User.findOne({ googleId: profile.id });
+                if (byGoogleId) {
+                  return done(null, { user: byGoogleId, token: jwt.sign({ id: byGoogleId._id, email: byGoogleId.email, role: byGoogleId.role }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRY || '7d' }) });
+                }
+              }
+              throw err;
+            }
 
             const token = jwt.sign(
               { id: existingUser._id, email: existingUser.email, role: existingUser.role },
@@ -82,15 +93,30 @@ if (credsValid) {
           }
 
           // Create new user with Google auth
-          const newUser = new User({
-            name: profile.displayName || profileEmail.split('@')[0],
-            email: profileEmail,
-            googleId: profile.id,
-            avatarUrl: profile.photos?.[0]?.value || null,
-            role: resolveRole(profileEmail, 'student'),
-          });
-
-          await newUser.save();
+          let newUser;
+          try {
+            newUser = new User({
+              name: profile.displayName || profileEmail.split('@')[0],
+              email: profileEmail,
+              googleId: profile.id,
+              avatarUrl: profile.photos?.[0]?.value || null,
+              role: resolveRole(profileEmail, 'student'),
+            });
+            await newUser.save();
+          } catch (err) {
+            // Duplicate key (email or googleId already taken) — adopt the
+            // existing record instead of failing the sign-in.
+            if (err && (err.code === 11000 || err.codeName === 'E11000')) {
+              const existing = (await User.findOne({ email: profileEmail })) || (await User.findOne({ googleId: profile.id }));
+              if (existing) {
+                newUser = existing;
+              } else {
+                throw err;
+              }
+            } else {
+              throw err;
+            }
+          }
 
           const token = jwt.sign(
             { id: newUser._id, email: newUser.email, role: newUser.role },

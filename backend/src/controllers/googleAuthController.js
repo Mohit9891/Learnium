@@ -25,7 +25,6 @@ function toPublicUser(user) {
   };
 }
 
-// POST /api/auth/google  body: { idToken }
 async function verifyGoogle(req, res, next) {
   try {
     const { idToken } = req.body || {};
@@ -48,7 +47,7 @@ async function verifyGoogle(req, res, next) {
     }
 
     const googleId = payload.sub;
-    const email = (payload.email || '').toLowerCase();
+    const email = (payload.email || '').trim().toLowerCase();
     if (!googleId || !email) {
       return res.status(401).json({ message: 'Google account has no email address' });
     }
@@ -59,39 +58,84 @@ async function verifyGoogle(req, res, next) {
       return res.status(401).json({ message: 'Invalid Google credential audience' });
     }
 
-    let user = await User.findOne({ googleId });
+    // Find existing user by email first (email is unique)
+    let user = await User.findOne({ email });
     if (user) {
       let changed = false;
+      // Link Google account on first Google sign-in (idempotent)
+      if (!user.googleId) {
+        user.googleId = googleId;
+        changed = true;
+      }
+      // Update avatar if changed
       if (payload.picture && user.avatarUrl !== payload.picture) {
         user.avatarUrl = payload.picture;
         changed = true;
       }
-      // Auto-promote allowlisted emails even for existing users.
+      // Auto-promote admin emails
       if (isAdminEmail(email) && user.role !== 'admin') {
         user.role = 'admin';
         changed = true;
       }
-      if (changed) await user.save();
+      if (changed) {
+        try {
+          await user.save();
+        } catch (err) {
+          if (err && (err.code === 11000 || err.codeName === 'E11000')) {
+            const byGoogleId = await User.findOne({ googleId });
+            if (byGoogleId) {
+              return res.json({ user: toPublicUser(byGoogleId), token: signAppToken(byGoogleId) });
+            }
+          }
+          throw err;
+        }
+      }
       return res.json({ user: toPublicUser(user), token: signAppToken(user) });
     }
 
-    const existing = await User.findOne({ email });
-    if (existing) {
-      existing.googleId = googleId;
-      if (!existing.avatarUrl && payload.picture) existing.avatarUrl = payload.picture;
-      if (isAdminEmail(email)) existing.role = 'admin';
-      await existing.save();
-      return res.json({ user: toPublicUser(existing), token: signAppToken(existing) });
+    // If no user found by email, check if there's an existing user with this googleId
+    let userByGoogleId = await User.findOne({ googleId: googleId });
+    if (userByGoogleId) {
+      // Update avatar if changed
+      if (payload.picture && userByGoogleId.avatarUrl !== payload.picture) {
+        userByGoogleId.avatarUrl = payload.picture;
+        await userByGoogleId.save();
+      }
+      // Auto-promote admin emails
+      if (isAdminEmail(email) && userByGoogleId.role !== 'admin') {
+        userByGoogleId.role = 'admin';
+        await userByGoogleId.save();
+      }
+      return res.json({ user: toPublicUser(userByGoogleId), token: signAppToken(userByGoogleId) });
     }
 
-    const created = await User.create({
-      name: payload.name || email.split('@')[0],
-      email,
-      googleId,
-      avatarUrl: payload.picture || null,
-      role: resolveRole(email, 'student'),
-    });
-    return res.status(201).json({ user: toPublicUser(created), token: signAppToken(created) });
+    // Create new user
+    try {
+      const created = await User.create({
+        name: payload.name || email.split('@')[0],
+        email,
+        googleId,
+        avatarUrl: payload.picture || null,
+        role: resolveRole(email, 'student'),
+      });
+      return res.status(201).json({ user: toPublicUser(created), token: signAppToken(created) });
+    } catch (err) {
+      if (err && (err.code === 11000 || err.codeName === 'E11000')) {
+        // Duplicate key error - find existing user by email or googleId
+        const existingByEmail = await User.findOne({ email });
+        const existingByGoogleId = await User.findOne({ googleId: googleId });
+        const existing = existingByEmail || existingByGoogleId;
+        if (existing) {
+          // Ensure the Google link is present (idempotent)
+          if (!existing.googleId) {
+            existing.googleId = googleId;
+            await existing.save();
+          }
+          return res.json({ user: toPublicUser(existing), token: signAppToken(existing) });
+        }
+      }
+      throw err;
+    }
   } catch (err) {
     next(err);
   }
