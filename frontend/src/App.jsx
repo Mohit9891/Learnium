@@ -16,6 +16,7 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const AuthCallback = lazy(() => import('./pages/AuthCallback'));
 const ExamSelect = lazy(() => import('./pages/ExamSelect'));
+const ExamLanding = lazy(() => import('./pages/ExamLanding'));
 const SubjectSelect = lazy(() => import('./pages/SubjectSelect'));
 const ChapterSelect = lazy(() => import('./pages/ChapterSelect'));
 const Solve = lazy(() => import('./pages/Solve'));
@@ -76,6 +77,8 @@ function App() {
               sign-in enables progress, streaks, bookmarks, and mistakes.
               allowGuest keeps the sidebar visible for guests too. */}
           <Route path="/exams" element={<AppShell allowGuest><ExamSelect /></AppShell>} />
+          {/* Dedicated, indexable per-exam landing pages (SEO) */}
+          <Route path="/exams/:exam" element={<ExamLanding />} />
           <Route path="/exams/:examId/subjects" element={<AppShell allowGuest><SubjectSelect /></AppShell>} />
           <Route path="/subjects/:subjectId/chapters" element={<AppShell allowGuest><ChapterSelect /></AppShell>} />
           <Route path="/chapters/:chapterId/solve" element={<AppShell allowGuest><Solve /></AppShell>} />

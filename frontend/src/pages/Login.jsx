@@ -10,6 +10,7 @@ export default function Login() {
     title: 'Sign in',
     description: 'Sign in to Learnium to save your progress, streaks and mistake notebook.',
     path: '/login',
+    noindex: true,
   });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

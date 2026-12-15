@@ -10,6 +10,7 @@ export default function Register() {
     title: 'Create your free account',
     description: 'Create a free Learnium account to track progress, streaks and mistakes across Class 10, 12 and CUET practice.',
     path: '/register',
+    noindex: true,
   });
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

@@ -156,6 +156,27 @@ export default function Landing() {
           <div className="text-caption text-on-dark-muted mt-6">
             Free forever plan · No credit card · Built for Class 10, 12 &amp; CUET students
           </div>
+          <div className="flex flex-wrap items-center gap-4 mt-4 justify-center lg:justify-start">
+            <span className="text-caption text-on-dark-muted">Popular exams:</span>
+            <Link
+              to="/exams/class-10"
+              className="text-caption text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition"
+            >
+              Class 10 PYQs
+            </Link>
+            <Link
+              to="/exams/class-12"
+              className="text-caption text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition"
+            >
+              Class 12 PYQs
+            </Link>
+            <Link
+              to="/exams/cuet"
+              className="text-caption text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition"
+            >
+              CUET PYQs
+            </Link>
+          </div>
           </div>
           <div className="min-w-0 w-full max-w-xl mx-auto lg:max-w-none">
             <LandingDemo />
