@@ -1,0 +1,21 @@
+# Render Blueprint — Learnium scheduled jobs.
+#
+# This file intentionally defines ONLY the cron job. The existing API web
+# service (learnium-wxsl.onrender.com) was created manually in the Render
+# dashboard and is not redefined here, so syncing this blueprint adds the
+# cron job without touching the web service.
+#
+# One-time setup: Render dashboard → New → Blueprint → connect this repo →
+# Apply. (Or create the cron job manually with the same settings.)
+services:
+  - type: cron
+    name: learnium-keepalive
+    runtime: node
+    branch: main
+    rootDir: backend
+    # Every 10 minutes (UTC) — inside Render's 15-minute idle spin-down
+    # window for free web services, so the API stays awake.
+    schedule: "*/10 * * * *"
+    # Built-ins only (global fetch); no dependencies to install.
+    command: node scripts/keepalive.js
+    plan: starter
