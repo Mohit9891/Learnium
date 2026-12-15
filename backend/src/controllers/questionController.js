@@ -1,8 +1,8 @@
 const { Question, Attempt, Bookmark, MistakeNotebookEntry } = require('../models');
 
 // GET /api/chapters/:chapterId/questions
-// Public with optionalAuth: logged-out users get the full list; user-scoped
-// filters (solved/wrong/bookmarked) require a token.
+// Auth required at the route level (solving needs an account); user-scoped
+// filters (solved/wrong/bookmarked) use the verified token.
 async function getQuestionsByChapter(req, res, next) {
   try {
     const { chapterId } = req.params;
@@ -59,27 +59,18 @@ async function getQuestionById(req, res, next) {
 }
 
 // POST /api/questions/:id/attempt
-// Public with optionalAuth: anonymous attempts are graded but not stored
-// (returns tracked:false so the UI can upsell sign-in).
+// Auth required at the route level: attempts are stored against the user
+// (progress, streaks, mistake notebook).
 async function submitAttempt(req, res, next) {
   try {
     const { id: questionId } = req.params;
     const { selectedOption, timeTakenSec } = req.body;
-    const userId = req.user && req.user.id;
+    const userId = req.user.id;
 
     const question = await Question.findById(questionId);
     if (!question) return res.status(404).json({ message: 'Question not found' });
 
     const isCorrect = selectedOption === question.correctOption;
-
-    if (!userId) {
-      return res.json({
-        isCorrect,
-        correctOption: question.correctOption,
-        explanation: question.explanation,
-        tracked: false,
-      });
-    }
 
     await Attempt.create({
       user: userId,

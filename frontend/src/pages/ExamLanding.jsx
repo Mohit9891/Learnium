@@ -7,7 +7,7 @@ const EXAMS = {
     heading: 'Class 10 Previous Year Questions and Mock Tests',
     title: 'Class 10 Previous Year Questions and Mock Tests',
     description:
-      'Practice Class 10 previous-year questions with instant feedback, mock tests and a mistake notebook. Free, no account needed.',
+      'Practice Class 10 previous-year questions with instant feedback, mock tests and a mistake notebook. Free to start — sign in to solve.',
     intro:
       'Class 10 is the foundation layer for your board exams. Learnium turns every chapter into interactive previous-year questions with instant feedback, so you know what you remember and what you still need to revise.',
     subjects: ['Physics', 'Chemistry', 'Mathematics', 'Social Science'],
@@ -22,7 +22,7 @@ const EXAMS = {
     heading: 'Class 12 Previous Year Questions and Mock Tests',
     title: 'Class 12 Previous Year Questions and Mock Tests',
     description:
-      'Practice Class 12 previous-year questions with instant feedback, mock tests and a mistake notebook. Free, no account needed.',
+      'Practice Class 12 previous-year questions with instant feedback, mock tests and a mistake notebook. Free to start — sign in to solve.',
     intro:
       'Class 12 is where board-exam patterns matter most. Learnium gives you the Class 12 syllabus — Physics, Chemistry, Mathematics and English — with previous-year questions and mock tests for each.',
     subjects: ['Physics', 'Chemistry', 'Mathematics', 'English'],
@@ -37,7 +37,7 @@ const EXAMS = {
     heading: 'CUET Previous Year Questions',
     title: 'CUET Previous Year Questions',
     description:
-      'Practice CUET previous-year questions for Class 10/12 level with instant feedback and mock tests. Free, no account needed.',
+      'Practice CUET previous-year questions for Class 10/12 level with instant feedback and mock tests. Free to start — sign in to solve.',
     intro:
       'CUET preparation is exam-pattern driven. Learnium helps you build speed and accuracy on CUET-style questions across the science subjects before the actual exam.',
     subjects: ['Physics', 'Chemistry', 'Biology', 'Mathematics'],
@@ -120,7 +120,8 @@ export default function ExamLanding() {
 
         <p className="mt-8 text-body-md text-ink/70">
           Every question comes with instant feedback, and wrong answers are saved to your mistake
-          notebook. Practice free — no account needed to get started.
+          notebook. Practice free — sign in or create a free account to start solving and save
+          your progress.
         </p>
 
         <Link

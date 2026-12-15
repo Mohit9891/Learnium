@@ -15,19 +15,20 @@ const {
   removeBookmark,
 } = require('../controllers/questionController');
 
-// Public reads (answers still stripped); writes that need identity stay protected.
+// Hybrid access: catalog browsing (exams/subjects/chapters) stays public,
+// but solving requires an account — fetching a chapter's questions and
+// submitting an attempt are protected. Answers are still stripped on reads.
 router.get(
   '/chapters/:chapterId/questions',
-  optionalAuth,
+  authMiddleware,
   validateObjectIdParam('chapterId'),
   validateDifficultyQuery,
   getQuestionsByChapter
 );
 router.get('/questions/:id', optionalAuth, validateObjectIdParam('id'), getQuestionById);
-// Anonymous attempts allowed (graded, not stored — returns tracked:false).
 router.post(
   '/questions/:id/attempt',
-  optionalAuth,
+  authMiddleware,
   validateObjectIdParam('id'),
   validateAttempt,
   submitAttempt

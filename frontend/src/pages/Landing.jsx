@@ -100,7 +100,7 @@ const FEATURES = [
 export default function Landing() {
   usePageMeta({
     title: undefined,
-    description: 'Free interactive PYQ practice, mock tests and a personal mistake notebook for Class 10, Class 12 and CUET. No sign-up needed to start.',
+    description: 'Free interactive PYQ practice, mock tests and a personal mistake notebook for Class 10, Class 12 and CUET. Sign in free to save your progress.',
     path: '/',
   });
   const { user } = useAuth();
@@ -282,7 +282,7 @@ export default function Landing() {
             <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
           </Link>
           <div className="text-caption text-on-dark-muted mt-6">
-            No account needed to start · Free forever plan · No credit card
+            Free forever plan · No credit card · Sign in free to save your progress
           </div>
         </div>
       </section>

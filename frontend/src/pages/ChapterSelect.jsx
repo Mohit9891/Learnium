@@ -5,6 +5,7 @@ import SearchBar from '../components/SearchBar';
 import ProgressRing from '../components/ProgressRing';
 import { RowSkeleton } from '../components/SkeletonLoader';
 import usePageMeta from '../hooks/usePageMeta';
+import { useAuth } from '../context/AuthContext';
 
 export default function ChapterSelect() {
   usePageMeta({
@@ -13,6 +14,7 @@ export default function ChapterSelect() {
   });
   const { subjectId } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [chapters, setChapters] = useState([]);
   const [progress, setProgress] = useState({});
   const [query, setQuery] = useState('');
@@ -59,6 +61,16 @@ export default function ChapterSelect() {
           Choose a chapter
         </h1>
         <p className="text-body-md text-ink/60 mb-6">Pick one to start solving questions.</p>
+
+        {!user && (
+          <p className="text-caption text-ink/60 mb-6">
+            You'll be asked to{' '}
+            <Link to="/login" state={{ from: `/subjects/${subjectId}/chapters` }} className="text-violet font-medium hover:underline">
+              sign in
+            </Link>{' '}
+            before solving — it's free, and your progress, streaks and mistakes are saved to your account.
+          </p>
+        )}
 
         <div className="mb-6 max-w-md">
           <SearchBar value={query} onChange={setQuery} placeholder="Search chapters..." />

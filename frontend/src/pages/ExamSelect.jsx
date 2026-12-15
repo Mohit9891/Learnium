@@ -22,7 +22,7 @@ function examProgress(examId, chapters) {
 export default function ExamSelect() {
   usePageMeta({
     title: 'Choose your exam – Class 10, 12 & CUET practice',
-    description: 'Pick your class or exam and start solving previous-year questions with instant feedback. Free, no account needed.',
+    description: 'Pick your class or exam and start solving previous-year questions with instant feedback. Free to browse — sign in to start solving.',
     path: '/exams',
   });
   const [exams, setExams] = useState([]);

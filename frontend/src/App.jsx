@@ -72,16 +72,27 @@ function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
 
-          {/* Public — anyone can browse and solve without signing in.
-              Anonymous attempts are graded but not stored (tracked:false);
-              sign-in enables progress, streaks, bookmarks, and mistakes.
-              allowGuest keeps the sidebar visible for guests too. */}
+          {/* Hybrid access: guests can browse the landing page and the
+              exam → subject → chapter lists without signing in (allowGuest
+              keeps the sidebar visible for guests too), but actually
+              solving questions requires an account — /solve is protected
+              and the questions/attempt APIs require a token, so progress,
+              streaks, bookmarks, and mistakes always belong to a user. */}
           <Route path="/exams" element={<AppShell allowGuest><ExamSelect /></AppShell>} />
           {/* Dedicated, indexable per-exam landing pages (SEO) */}
           <Route path="/exams/:exam" element={<ExamLanding />} />
           <Route path="/exams/:examId/subjects" element={<AppShell allowGuest><SubjectSelect /></AppShell>} />
           <Route path="/subjects/:subjectId/chapters" element={<AppShell allowGuest><ChapterSelect /></AppShell>} />
-          <Route path="/chapters/:chapterId/solve" element={<AppShell allowGuest><Solve /></AppShell>} />
+          <Route
+            path="/chapters/:chapterId/solve"
+            element={
+              <ProtectedRoute>
+                <AppShell>
+                  <Solve />
+                </AppShell>
+              </ProtectedRoute>
+            }
+          />
 
           {/* Protected — study shell with sidebar + top bar + mobile tabs */}
           <Route

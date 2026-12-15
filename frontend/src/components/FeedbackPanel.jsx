@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom';
-
 export default function FeedbackPanel({ result }) {
   if (!result) return null;
 
@@ -9,14 +7,6 @@ export default function FeedbackPanel({ result }) {
         {result.isCorrect ? 'Correct!' : 'Incorrect'}
       </p>
       {result.explanation && <p className="text-body-md text-ink/70 dark:text-white/70 mt-1">{result.explanation}</p>}
-      {result.tracked === false && (
-        <p className="text-caption text-violet dark:text-[#b3a8ff] mt-2">
-          <Link to="/register" className="underline">
-            Sign in
-          </Link>{' '}
-          to save your progress and streaks.
-        </p>
-      )}
     </div>
   );
 }

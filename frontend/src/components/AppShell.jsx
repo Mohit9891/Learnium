@@ -273,7 +273,8 @@ function MoreSheet({ open, onClose, user, isAdmin, onLogout }) {
 }
 
 // Small, low-key note shown inside the shell when a guest opens a page that
-// needs an account. The sidebar stays usable; Practice works without one.
+// needs an account. The sidebar stays usable; exams/subjects/chapters can be
+// browsed without one, but solving questions requires sign-in.
 function GuestNote() {
   const location = useLocation();
   usePageMeta({ title: 'Home', description: 'Your Learnium study home.', noindex: true });
@@ -284,13 +285,14 @@ function GuestNote() {
           <Link to="/login" state={{ from: location.pathname }} className="text-violet font-medium hover:underline">
             Sign in
           </Link>{' '}
-          to see your dashboard and saved progress, or{' '}
+          to see your dashboard, save your progress and start solving
+          questions, or{' '}
           <Link to="/register" className="text-violet font-medium hover:underline">
             create an account
           </Link>
           .{' '}
           <Link to="/exams" className="text-ink/60 underline hover:text-ink">
-            Practice without an account
+            Browse exams without an account
           </Link>
         </p>
       </div>
