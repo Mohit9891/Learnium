@@ -8,6 +8,7 @@
     "start": "node server.js",
     "seed": "node src/seed/seed.js",
     "seed:content": "node src/seed/loadContent.js",
+    "validate:content": "node scripts/validate-content.js",
     "make-admin": "node scripts/make-admin.js",
     "test:email": "node scripts/test-email.js"
   },

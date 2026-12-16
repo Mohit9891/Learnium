@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "lastReviewed": null,
+  "scope": {
+    "curricula": ["CBSE", "CUET"],
+    "classes": ["class-10", "class-11", "class-12", "cuet"],
+    "questionTypes": ["mcq"],
+    "contentPolicy": "Original syllabus-aligned MCQs. PYQs require a verified, lawful source recorded in backend/src/content/sources/."
+  },
+  "catalogState": "draft",
+  "instructions": "Populate subjects and chapters only after checking the relevant official CBSE, NCERT, or NTA/CUET syllabus. Mark new chapters proposed until their curriculum source is recorded and reviewed.",
+  "classes": [
+    { "slug": "class-10", "name": "CBSE Class 10", "subjects": [] },
+    { "slug": "class-11", "name": "CBSE Class 11", "subjects": [] },
+    { "slug": "class-12", "name": "CBSE Class 12", "subjects": [] },
+    { "slug": "cuet", "name": "CUET", "subjects": [] }
+  ]
+}
