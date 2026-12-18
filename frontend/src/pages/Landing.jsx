@@ -1,5 +1,16 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpenCheck,
+  BrainCircuit,
+  CalendarClock,
+  ChartNoAxesCombined,
+  Check,
+  Flame,
+  Layers3,
+  NotebookPen,
+  Sparkles,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import usePageMeta from '../hooks/usePageMeta';
 import LandingDemo from '../components/LandingDemo';
@@ -73,27 +84,33 @@ const FEATURES = [
   {
     title: 'AI Tutor',
     body: 'Ask anything, any hour. It explains, checks your work, and remembers the mistakes you make — so it teaches to your gaps, not the average.',
+    Icon: BrainCircuit,
   },
   {
     title: 'Interactive PYQs',
     body: 'Solve real previous-year questions directly in the browser — no PDFs, instant feedback on every answer.',
+    Icon: BookOpenCheck,
   },
   {
     title: 'Mistake Notebook',
     body: 'Every wrong answer is saved automatically, ready to retry, annotate, and mark learned once it actually sticks.',
+    Icon: NotebookPen,
   },
   {
     title: 'Personalized Study Plan',
     body: "Tell it your exam date. It builds the roadmap backwards from there and re-plans when life happens.",
     spotlight: true,
+    Icon: CalendarClock,
   },
   {
     title: 'Progress Analytics',
     body: 'One view of your streak, accuracy, and weak spots — no vanity stats, just what to touch next.',
+    Icon: ChartNoAxesCombined,
   },
   {
     title: 'Flashcards',
     body: 'Generated from what you actually struggled with, resurfacing right before you forget.',
+    Icon: Layers3,
   },
 ];
 
@@ -108,7 +125,7 @@ export default function Landing() {
   return (
     <div className="bg-canvas-dark min-h-screen text-white">
       {/* Nav */}
-      <nav className="sticky top-0 z-50 bg-canvas-dark/90 backdrop-blur-md border-b border-transparent">
+      <nav className="sticky top-0 z-50 border-b border-white/5 bg-canvas-dark/85 backdrop-blur-xl">
         <div className="max-w-[1152px] mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4">
           <Link to="/" className="flex items-center gap-2 font-display font-bold text-xl py-1.5">
             <Logo className="h-7 w-auto rounded-md ring-1 ring-white/15" />
@@ -123,63 +140,69 @@ export default function Landing() {
       </nav>
 
       {/* Hero */}
-      <header className="lm-starfield pt-10 sm:pt-16 lg:pt-24 pb-16 lg:pb-24">
-        <div className="max-w-[1152px] mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+      <header className="lm-starfield relative overflow-hidden pt-10 sm:pt-16 lg:pt-24 pb-16 lg:pb-24">
+        <div aria-hidden="true" className="absolute -top-48 left-[12%] h-96 w-96 rounded-full bg-violet/30 blur-3xl" />
+        <div aria-hidden="true" className="absolute right-[-14rem] top-20 h-[34rem] w-[34rem] rounded-full bg-pink/10 blur-3xl" />
+        <div aria-hidden="true" className="absolute bottom-[-12rem] right-[28%] h-80 w-80 rounded-full bg-lime/10 blur-3xl" />
+        <div className="relative max-w-[1152px] mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
           <div className="min-w-0 text-center lg:text-left">
-          <div className="uppercase text-eyebrow font-medium text-pink tracking-[0.04em] mb-4">
-            AI-powered learning platform
-          </div>
-          <h1 className="font-display font-bold text-[2.25rem] sm:text-5xl md:text-6xl xl:text-7xl leading-[1.1] max-w-4xl mx-auto lg:mx-0">
-            Study <Chip>smarter</Chip>, not longer
-          </h1>
-          <p className="text-base sm:text-body-lg leading-relaxed text-on-dark-muted max-w-lg mx-auto lg:mx-0 mt-5 sm:mt-6">
-            Learnium turns your exam prep into a living workspace — interactive PYQs, a mistake
-            notebook, and (soon) an AI tutor that all know exactly what you keep getting wrong.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start items-stretch sm:items-center mt-8 max-w-sm sm:max-w-none mx-auto lg:mx-0">
-            <Link
-              to="/exams"
-              className="group inline-flex items-center justify-center gap-2 bg-lime text-ink-deep font-ui text-sm font-bold uppercase tracking-[0.2px] px-7 py-3.5 rounded-md lm-glow hover:brightness-95 transition"
-            >
-              {user ? 'Continue practicing' : 'Enter Learnium'}
-              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-            </Link>
-            {!user && (
+            <div className="inline-flex items-center gap-2 rounded-full border border-pink/35 bg-pink/10 px-3 py-1.5 text-micro-cap font-semibold uppercase tracking-[0.13em] text-pink mb-5">
+              <Sparkles size={13} /> Exam prep that adapts to you
+            </div>
+            <h1 className="font-display font-bold text-[2.35rem] sm:text-5xl md:text-6xl xl:text-7xl leading-[1.06] tracking-[-0.04em] max-w-4xl mx-auto lg:mx-0">
+              Study <Chip>smarter</Chip>,<br className="hidden sm:block" /> make every attempt count.
+            </h1>
+            <p className="text-base sm:text-body-lg leading-relaxed text-on-dark-muted max-w-lg mx-auto lg:mx-0 mt-5 sm:mt-6">
+              Learnium turns exam prep into a focused learning loop — practise PYQs, understand each
+              mistake, and always know what deserves your next study session.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start items-stretch sm:items-center mt-8 max-w-sm sm:max-w-none mx-auto lg:mx-0">
               <Link
-                to="/register"
-                className="inline-flex items-center justify-center text-white border border-hairline-violet font-ui text-sm font-medium px-6 py-3.5 rounded-md hover:bg-white/10 transition"
+                to="/exams"
+                className="group inline-flex items-center justify-center gap-2 bg-lime text-ink-deep font-ui text-sm font-bold uppercase tracking-[0.2px] px-7 py-3.5 rounded-md lm-glow hover:brightness-95 transition"
               >
-                Create free account
+                {user ? 'Continue practicing' : 'Explore your exam'}
+                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
               </Link>
-            )}
+              {!user && (
+                <Link
+                  to="/register"
+                  className="inline-flex items-center justify-center text-white border border-white/20 bg-white/5 font-ui text-sm font-medium px-6 py-3.5 rounded-md hover:bg-white/10 transition"
+                >
+                  Create free account
+                </Link>
+              )}
+            </div>
+            <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-caption text-on-dark-muted lg:justify-start">
+              {['Free forever', 'No credit card', 'Progress saved with your account'].map((item) => (
+                <span key={item} className="inline-flex items-center gap-1.5">
+                  <Check size={14} className="text-lime" /> {item}
+                </span>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-5 justify-center lg:justify-start">
+              <span className="text-caption text-on-dark-muted">Start with:</span>
+              <Link to="/exams/class-10" className="text-caption text-white underline decoration-lime/60 underline-offset-4 hover:text-lime transition">Class 10</Link>
+              <Link to="/exams/class-12" className="text-caption text-white underline decoration-lime/60 underline-offset-4 hover:text-lime transition">Class 12</Link>
+              <Link to="/exams/cuet" className="text-caption text-white underline decoration-lime/60 underline-offset-4 hover:text-lime transition">CUET</Link>
+            </div>
           </div>
-          <div className="text-caption text-on-dark-muted mt-6">
-            Free forever plan · No credit card · Built for Class 10, 12 &amp; CUET students
-          </div>
-          <div className="flex flex-wrap items-center gap-4 mt-4 justify-center lg:justify-start">
-            <span className="text-caption text-on-dark-muted">Popular exams:</span>
-            <Link
-              to="/exams/class-10"
-              className="text-caption text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition"
-            >
-              Class 10 PYQs
-            </Link>
-            <Link
-              to="/exams/class-12"
-              className="text-caption text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition"
-            >
-              Class 12 PYQs
-            </Link>
-            <Link
-              to="/exams/cuet"
-              className="text-caption text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition"
-            >
-              CUET PYQs
-            </Link>
-          </div>
-          </div>
-          <div className="min-w-0 w-full max-w-xl mx-auto lg:max-w-none">
-            <LandingDemo />
+          <div className="relative min-w-0 w-full max-w-xl mx-auto lg:max-w-none">
+            <div aria-hidden="true" className="absolute inset-x-10 -bottom-8 h-32 rounded-full bg-violet/50 blur-3xl" />
+            <div className="relative rounded-[22px] border border-white/12 bg-white/[0.04] p-2 sm:p-3 backdrop-blur-sm">
+              <LandingDemo />
+            </div>
+            <div className="pointer-events-none absolute -left-5 bottom-10 hidden items-center gap-3 rounded-xl border border-white/15 bg-night/90 px-4 py-3 shadow-2xl shadow-black/30 backdrop-blur-md sm:flex">
+              <span className="grid h-9 w-9 place-items-center rounded-lg bg-lime text-ink-deep"><Flame size={18} /></span>
+              <span>
+                <span className="block text-micro-cap font-semibold uppercase tracking-[0.12em] text-on-dark-muted">Learning streak</span>
+                <span className="font-display text-lg font-bold text-white">Keep your momentum</span>
+              </span>
+            </div>
+            <div className="pointer-events-none absolute -right-4 top-12 hidden rounded-xl border border-white/15 bg-white/95 px-4 py-3 text-ink-deep shadow-2xl shadow-black/20 backdrop-blur-md md:block">
+              <span className="block text-micro-cap font-semibold uppercase tracking-[0.12em] text-violet">Instant feedback</span>
+              <span className="mt-1 inline-flex items-center gap-2 text-sm font-bold"><span className="grid h-5 w-5 place-items-center rounded-full bg-lime"><Check size={13} /></span> Learn why</span>
+            </div>
           </div>
         </div>
       </header>
@@ -187,9 +210,9 @@ export default function Landing() {
       {/* Features */}
       <section id="features" className="py-16 md:py-section">
         <div className="max-w-[1152px] mx-auto px-4 sm:px-6">
-          <div className="max-w-lg mb-10 md:mb-16">
-            <div className="uppercase text-eyebrow font-medium text-pink tracking-[0.04em] mb-3">
-              Features
+          <div className="max-w-xl mb-10 md:mb-16">
+            <div className="inline-flex items-center gap-2 rounded-full border border-pink/35 bg-pink/10 px-3 py-1.5 text-micro-cap font-semibold uppercase tracking-[0.13em] text-pink mb-4">
+              <Sparkles size={13} /> A smarter study system
             </div>
             <h2 className="font-display font-medium text-3xl sm:text-4xl lg:text-display-lg leading-tight">Everything talks to everything</h2>
             <p className="text-body-lg text-on-dark-muted mt-3">
@@ -198,19 +221,27 @@ export default function Landing() {
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {FEATURES.map((f) => (
+            {FEATURES.map((f) => {
+              const Icon = f.Icon;
+              return (
               <div
                 key={f.title}
-                className={`rounded-xl p-6 border transition hover:-translate-y-1 ${
+                className={`group rounded-2xl p-6 border transition duration-300 hover:-translate-y-1 ${
                   f.spotlight
                     ? 'bg-violet-deep border-violet-deep'
-                    : 'bg-night border-hairline-violet hover:border-violet'
+                    : 'bg-night/80 border-hairline-violet hover:border-violet hover:bg-night'
                 }`}
               >
+                <span className={`mb-5 grid h-11 w-11 place-items-center rounded-xl border transition group-hover:scale-105 ${
+                  f.spotlight ? 'border-lime/40 bg-lime/15 text-lime' : 'border-white/10 bg-white/5 text-pink'
+                }`}>
+                  <Icon size={20} />
+                </span>
                 <h3 className="font-display font-semibold text-heading-sm">{f.title}</h3>
                 <p className="text-body-md text-on-dark-muted mt-3">{f.body}</p>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -272,7 +303,7 @@ export default function Landing() {
             Your next exam is <Chip>closer</Chip> than you think
           </h2>
           <p className="text-body-lg text-on-dark-muted max-w-md mx-auto mt-6">
-            Jump in as a guest right now. Your first chapter is one click away.
+            Browse your exam now, then sign in free to start solving and save every bit of progress.
           </p>
           <Link
             to="/exams"
