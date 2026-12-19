@@ -89,8 +89,7 @@ export default function Settings() {
         );
       } else {
         await api.delete('/account');
-        logout();
-        navigate('/', { replace: true });
+        if (await logout()) navigate('/', { replace: true });
         return;
       }
     } catch (err) {

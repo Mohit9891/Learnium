@@ -30,7 +30,7 @@ export default function Register() {
 
     try {
       const res = await api.post('/auth/register', { name, email, password });
-      login(res.data.user, res.data.token);
+      login(res.data.user);
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed. Try again.');

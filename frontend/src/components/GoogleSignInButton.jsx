@@ -4,7 +4,6 @@ import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 
 const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 // A valid Google Web client ID always ends with .apps.googleusercontent.com.
 const CLIENT_ID_VALID =
@@ -109,7 +108,7 @@ export default function GoogleSignInButton({ from = '/exams' }) {
             setBusy(true);
             try {
               const res = await api.post('/auth/google', { idToken: response.credential });
-              signIn(res.data.user, res.data.token);
+              signIn(res.data.user);
               goTo(target, { replace: true });
             } catch (err) {
               showError(err.response?.data?.message || 'Google sign-in failed. Try again.');
@@ -157,16 +156,10 @@ export default function GoogleSignInButton({ from = '/exams' }) {
   if (!CLIENT_ID_VALID) {
     return (
       <div className="w-full">
-        <a
-          href={`${API_BASE}/auth/google`}
-          className="block w-full text-center py-3 rounded-md border border-hairline-cool text-ink-deep font-ui text-sm font-bold uppercase tracking-[0.2px] hover:border-violet transition"
-        >
-          Continue with Google
-        </a>
+        <p className="text-caption text-ink/60 text-center">Google sign-in is unavailable. Please use email sign-in.</p>
         {GOOGLE_CLIENT_ID && (
           <p className="mt-2 text-caption text-amber-700 bg-amber-50 rounded-md px-3 py-2">
-            Google button disabled: VITE_GOOGLE_CLIENT_ID doesn't look like a real Web client ID (it must end with
-            .apps.googleusercontent.com). Using redirect sign-in instead.
+            Google sign-in needs a valid client configuration.
           </p>
         )}
       </div>

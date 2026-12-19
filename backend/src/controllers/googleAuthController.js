@@ -1,18 +1,10 @@
 const { OAuth2Client } = require('google-auth-library');
-const jwt = require('jsonwebtoken');
 const { User } = require('../models');
 const { resolveRole, isAdminEmail } = require('../utils/adminAllowlist');
+const { setSession } = require('../utils/session');
 
 function getClient() {
   return new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
-}
-
-function signAppToken(user) {
-  return jwt.sign(
-    { id: user._id, email: user.email, role: user.role },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRY || '7d' }
-  );
 }
 
 function toPublicUser(user) {
@@ -84,13 +76,15 @@ async function verifyGoogle(req, res, next) {
           if (err && (err.code === 11000 || err.codeName === 'E11000')) {
             const byGoogleId = await User.findOne({ googleId });
             if (byGoogleId) {
-              return res.json({ user: toPublicUser(byGoogleId), token: signAppToken(byGoogleId) });
+              setSession(res, byGoogleId);
+              return res.json({ user: toPublicUser(byGoogleId) });
             }
           }
           throw err;
         }
       }
-      return res.json({ user: toPublicUser(user), token: signAppToken(user) });
+      setSession(res, user);
+      return res.json({ user: toPublicUser(user) });
     }
 
     // If no user found by email, check if there's an existing user with this googleId
@@ -106,7 +100,8 @@ async function verifyGoogle(req, res, next) {
         userByGoogleId.role = 'admin';
         await userByGoogleId.save();
       }
-      return res.json({ user: toPublicUser(userByGoogleId), token: signAppToken(userByGoogleId) });
+      setSession(res, userByGoogleId);
+      return res.json({ user: toPublicUser(userByGoogleId) });
     }
 
     // Create new user
@@ -118,7 +113,8 @@ async function verifyGoogle(req, res, next) {
         avatarUrl: payload.picture || null,
         role: resolveRole(email, 'student'),
       });
-      return res.status(201).json({ user: toPublicUser(created), token: signAppToken(created) });
+      setSession(res, created);
+      return res.status(201).json({ user: toPublicUser(created) });
     } catch (err) {
       if (err && (err.code === 11000 || err.codeName === 'E11000')) {
         // Duplicate key error - find existing user by email or googleId
@@ -131,7 +127,8 @@ async function verifyGoogle(req, res, next) {
             existing.googleId = googleId;
             await existing.save();
           }
-          return res.json({ user: toPublicUser(existing), token: signAppToken(existing) });
+          setSession(res, existing);
+          return res.json({ user: toPublicUser(existing) });
         }
       }
       throw err;

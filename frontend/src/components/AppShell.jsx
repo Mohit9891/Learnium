@@ -318,9 +318,8 @@ export default function AppShell({ children, allowGuest = false }) {
       .catch(() => {});
   }, [user]);
 
-  function handleLogout() {
-    logout();
-    navigate('/', { replace: true });
+  async function handleLogout() {
+    if (await logout()) navigate('/', { replace: true });
   }
 
   return (

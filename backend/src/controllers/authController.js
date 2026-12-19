@@ -1,18 +1,10 @@
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
-const jwt = require('jsonwebtoken');
 const { User } = require('../models');
 const { resolveRole, isAdminEmail } = require('../utils/adminAllowlist');
+const { setSession } = require('../utils/session');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function generateToken(user) {
-  return jwt.sign(
-    { id: user._id, email: user.email, role: user.role },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRY || '7d' }
-  );
-}
 
 function toPublicUser(user) {
   return { id: user._id, name: user.name, email: user.email, role: user.role };
@@ -46,9 +38,8 @@ async function register(req, res, next) {
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({ name, email, passwordHash, role: resolveRole(email, 'student') });
 
-    const token = generateToken(user);
-
-    res.status(201).json({ user: toPublicUser(user), token });
+    setSession(res, user);
+    res.status(201).json({ user: toPublicUser(user) });
   } catch (err) {
     next(err);
   }
@@ -59,7 +50,7 @@ async function login(req, res, next) {
     let { email, password } = req.body || {};
     email = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!email || !password) {
+    if (!email || typeof password !== 'string' || !password) {
       return res.status(400).json({ message: 'Email and password are required' });
     }
     if (!EMAIL_RE.test(email)) {
@@ -82,9 +73,8 @@ async function login(req, res, next) {
       await user.save();
     }
 
-    const token = generateToken(user);
-
-    res.json({ user: toPublicUser(user), token });
+    setSession(res, user);
+    res.json({ user: toPublicUser(user) });
   } catch (err) {
     next(err);
   }
@@ -104,7 +94,7 @@ async function getMe(req, res, next) {
   }
 }
 
-module.exports = { register, login, getMe, generateToken, forgotPassword, resetPassword };
+module.exports = { register, login, getMe, forgotPassword, resetPassword };
 
 // POST /api/auth/forgot-password { email }
 // Always 200 (no account enumeration). Creates a single-use token valid 1h.
@@ -156,14 +146,13 @@ async function forgotPassword(req, res, next) {
       };
 
       // Respond first so the UI is instant even if the email provider is slow.
-      // The email is sent in the background; on failure we log the reset URL.
+      // Never log reset credentials or provider errors that may contain them.
       res.json({ message: 'If an account exists for this email, a reset link has been sent.' });
       Promise.resolve()
         .then(() => require('../config/email').sendMail(emailInfo))
         .then(() => console.log(`📧 Password reset email sent to ${user.email}`))
-        .catch((emailErr) => {
-          console.warn('⚠️ Email send failed, logging reset URL for manual use:', emailErr.message);
-          console.log(`Password reset requested for ${user.email}: ${resetUrl}`);
+        .catch(() => {
+          console.warn('Password reset email delivery failed');
         });
       return;
     }

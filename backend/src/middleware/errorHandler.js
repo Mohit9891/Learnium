@@ -11,14 +11,16 @@ function errorHandler(err, req, res, next) {
   }
   // Mongoose validation
   if (err && err.name === 'ValidationError') {
-    return res.status(400).json({ message: 'Validation failed', error: err.message });
+    return res.status(400).json({ message: 'Validation failed' });
   }
   // Duplicate key
   if (err && err.code === 11000) {
     return res.status(409).json({ message: 'Duplicate entry' });
   }
   const status = err && err.status ? err.status : 500;
-  const payload = { message: err && err.message ? err.message : 'Internal server error' };
+  const payload = { message: process.env.NODE_ENV === 'production'
+    ? (status >= 500 ? 'Internal server error' : 'Invalid request')
+    : (err && err.message ? err.message : 'Internal server error') };
   if (process.env.NODE_ENV !== 'production' && err && err.stack) {
     payload.error = err.message;
   }

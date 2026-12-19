@@ -128,15 +128,9 @@ module.exports = {
       if (process.env.RESEND_API_KEY) return await sendViaResend({ to, subject, html, text });
       if (smtpTransporter) return await sendViaSmtp({ to, subject, html, text });
 
-      // Last-resort fallback (no provider configured): log instead of sending.
-      console.log('=== EMAIL WOULD BE SENT (no email provider configured) ===');
-      console.log('To:', to);
-      console.log('Subject:', subject);
-      console.log('Text:', text);
-      console.log('=== END EMAIL ===');
-      return { message: 'Preview only — no email provider configured' };
+      throw new Error('Email provider is not configured');
     } catch (err) {
-      console.error('❌ Email send failed:', err.message);
+      console.error('Email delivery failed');
       throw err;
     }
   },

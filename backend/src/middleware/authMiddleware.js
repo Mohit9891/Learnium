@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { getSessionToken } = require('../utils/session');
 
 function normalizePayload(decoded) {
   // Support both legacy { id } and Google { userId } payloads.
@@ -7,13 +8,12 @@ function normalizePayload(decoded) {
 }
 
 function authMiddleware(req, res, next) {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  res.set('Cache-Control', 'private, no-store');
+  const token = getSessionToken(req);
+  if (!token) {
     return res.status(401).json({ message: 'No token provided' });
   }
 
-  const token = authHeader.split(' ')[1];
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -30,15 +30,15 @@ function authMiddleware(req, res, next) {
 // Public routes: attach user when a valid token is present, otherwise
 // continue as anonymous (req.user = null). Invalid tokens do NOT 401 here.
 function optionalAuth(req, res, next) {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  res.vary('Cookie');
+  const token = getSessionToken(req);
+  if (!token) {
     req.user = null;
     return next();
   }
 
-  const token = authHeader.split(' ')[1];
 
+  res.set('Cache-Control', 'private, no-store');
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = normalizePayload(decoded);
