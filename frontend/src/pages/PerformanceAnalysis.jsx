@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, TriangleAlert } from 'lucide-react';
 import api from '../api/axios';
+import LoadingIndicator from '../components/LoadingIndicator';
 import ScoreRing from '../components/ScoreRing';
 import HeatStrip from '../components/HeatStrip';
 
@@ -115,7 +116,7 @@ export default function PerformanceAnalysis() {
           ))}
         </div>
 
-        {loading && <p className="text-ink/60">Loading analysis...</p>}
+        {loading && <LoadingIndicator label="Loading your analysis…" delayedHint />}
         {error && <p className="text-red-600">{error}</p>}
 
         {!loading && !error && summary && summary.totalAttempts === 0 && (

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import LoadingIndicator from './LoadingIndicator';
 
 const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
 
@@ -173,10 +174,10 @@ export default function GoogleSignInButton({ from = '/exams' }) {
           duplicated status text). */}
       <div ref={buttonRef} className="flex min-h-[40px] w-full items-center justify-center" />
       {!gisReady && !error && (
-        <p className="mt-2 text-caption text-ink/50 text-center">Loading Google sign-in...</p>
+        <div className="mt-2 text-ink/60 text-center"><LoadingIndicator compact label="Loading Google sign-in…" /></div>
       )}
       {isSubmitting && (
-        <p className="mt-2 text-caption text-ink/50 text-center">Signing in with Google...</p>
+        <div className="mt-2 text-ink/60 text-center"><LoadingIndicator compact label="Signing in with Google…" /></div>
       )}
       {error && <p className="mt-2 text-caption text-red-600 bg-red-50 rounded-md px-3 py-2">{error}</p>}
     </div>

@@ -38,39 +38,9 @@ async function upsertChapter(subjectId, name, slug, orderIndex = 0) {
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
 
 function validateQuestionInput(q) {
-  const errors = [];
-  if (!q || typeof q !== 'object') return ['Question must be an object'];
-  if (!q.questionText || typeof q.questionText !== 'string' || !q.questionText.trim()) {
-    errors.push('questionText is required');
-  }
-  if (!Array.isArray(q.options) || q.options.length < 2) {
-    errors.push('options must be an array with at least 2 items');
-  } else {
-    const ids = new Set();
-    for (const opt of q.options) {
-      if (!opt || typeof opt.id !== 'string' || typeof opt.text !== 'string' || !opt.id.trim() || !opt.text.trim()) {
-        errors.push('each option needs {id, text}');
-        break;
-      }
-      ids.add(opt.id.trim());
-    }
-    if (q.correctOption && !ids.has(String(q.correctOption).trim())) {
-      errors.push('correctOption must match one of the option ids');
-    }
-  }
-  if (!q.correctOption || typeof q.correctOption !== 'string') {
-    errors.push('correctOption is required');
-  }
-  if (q.difficulty !== undefined && !DIFFICULTIES.includes(q.difficulty)) {
-    errors.push('difficulty must be easy|medium|hard');
-  }
-  if (q.year !== undefined && q.year !== null && (typeof q.year !== 'number' || q.year < 1900 || q.year > 2100)) {
-    errors.push('year must be a valid year');
-  }
-  if (q.tags !== undefined && !Array.isArray(q.tags)) {
-    errors.push('tags must be an array of strings');
-  }
-  return errors;
+  // Shared strict schema covers API, bulk JSON, CSV and seed callers.
+  const result = require('../middleware/requestSchemas').question.safeParse(q);
+  return result.success ? [] : result.error.issues.map((issue) => `${issue.path.join('.') || 'question'}: ${issue.message}`);
 }
 
 function normalizeQuestionInput(q, chapterId) {

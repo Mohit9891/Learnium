@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@keyframes lm-loading-spin {
+  to { transform: rotate(360deg); }
+}
+.lm-loading-spinner { animation: lm-loading-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .lm-loading-spinner { animation: none; }
+}
+
 /* Dark theme: the html element gets .theme-dark (see index.html + useTheme).
    Only the quiz screens (Solve, MockRunner) opt in with data-theme-scope, so
    every other page stays in its normal light design. */

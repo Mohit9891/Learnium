@@ -19,17 +19,17 @@ function examProgress(examId, chapters) {
   return total ? Math.round((attempted / total) * 100) : 0;
 }
 
-export default function ExamSelect() {
+export default function ExamSelect({ initialExams = [] } = {}) {
   usePageMeta({
-    title: 'Choose your exam – Class 10, 12 & CUET practice',
-    description: 'Pick your class or exam and start solving previous-year questions with instant feedback. Free to browse — sign in to start solving.',
+    title: 'Choose your exam – Class 10, 11 & 12 practice',
+    description: 'Browse Class 10, 11 and 12 practice chapters with answers and explanations. Sign in free to solve questions and save progress.',
     path: '/exams',
   });
-  const [exams, setExams] = useState([]);
+  const [exams, setExams] = useState(initialExams);
   const [chapters, setChapters] = useState({});
   const [continueItem, setContinueItem] = useState(null);
   const [query, setQuery] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialExams.length === 0);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -109,7 +109,7 @@ export default function ExamSelect() {
             return (
               <Link
                 key={exam._id}
-                to={`/exams/${exam._id}/subjects`}
+                to={`/exams/${exam.slug}`}
                 className="bg-white rounded-xl p-6 border border-hairline-cloud hover:border-violet transition"
               >
                 {pct > 0 && (

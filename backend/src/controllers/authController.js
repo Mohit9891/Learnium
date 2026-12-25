@@ -35,6 +35,7 @@ async function register(req, res, next) {
       return res.status(409).json({ message: 'Email already registered' });
     }
 
+    if (isAdminEmail(email)) return res.status(403).json({ message: 'Administrators must sign in with Google' });
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({ name, email, passwordHash, role: resolveRole(email, 'student') });
 
@@ -67,10 +68,8 @@ async function login(req, res, next) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
-    // Auto-promote allowlisted emails on login (covers pre-existing accounts).
-    if (isAdminEmail(user.email) && user.role !== 'admin') {
-      user.role = 'admin';
-      await user.save();
+    if (user.role === 'admin' || isAdminEmail(email)) {
+      return res.status(403).json({ message: 'Administrators must sign in with Google' });
     }
 
     setSession(res, user);

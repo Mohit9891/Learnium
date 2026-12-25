@@ -1,5 +1,7 @@
 const { parse } = require('csv-parse/sync');
 const { User, Exam, Subject, Chapter, Question, Attempt } = require('../models');
+const { isAdminEmail } = require('../utils/adminAllowlist');
+const { literalSearch } = require('../utils/search');
 const {
   slugify,
   upsertExam,
@@ -20,8 +22,8 @@ async function listUsers(req, res, next) {
     if (role && ['student', 'admin'].includes(role)) filter.role = role;
     if (search) {
       filter.$or = [
-        { name: new RegExp(search, 'i') },
-        { email: new RegExp(search, 'i') },
+        { name: literalSearch(search) },
+        { email: literalSearch(search) },
       ];
     }
     const [users, total] = await Promise.all([
@@ -42,6 +44,11 @@ async function updateUserRole(req, res, next) {
     }
     if (req.params.id === String(req.user.id) && role !== 'admin') {
       return res.status(400).json({ message: 'You cannot demote yourself' });
+    }
+    const target = await User.findById(req.params.id).select('email');
+    if (!target) return res.status(404).json({ message: 'User not found' });
+    if (role === 'admin' && !isAdminEmail(target.email)) {
+      return res.status(403).json({ message: 'Admin email must first be configured in ADMIN_EMAILS' });
     }
     const user = await User.findByIdAndUpdate(req.params.id, { role }, { returnDocument: 'after' }).select('-passwordHash');
     if (!user) return res.status(404).json({ message: 'User not found' });
@@ -285,7 +292,7 @@ async function updateQuestion(req, res, next) {
     if (!existing) return res.status(404).json({ message: 'Question not found' });
     const merged = {
       questionText: req.body.questionText ?? existing.questionText,
-      options: req.body.options ?? existing.options,
+      options: req.body.options ?? existing.options.map(({ id, text }) => ({ id, text })),
       correctOption: req.body.correctOption ?? existing.correctOption,
       explanation: req.body.explanation ?? existing.explanation,
       difficulty: req.body.difficulty ?? existing.difficulty,
@@ -318,7 +325,7 @@ async function listQuestions(req, res, next) {
     const { chapterId, page = 1, limit = 20, search } = req.query;
     const filter = {};
     if (chapterId) filter.chapter = chapterId;
-    if (search) filter.questionText = new RegExp(search, 'i');
+    if (search) filter.questionText = literalSearch(search);
     const pg = Math.max(parseInt(page, 10) || 1, 1);
     const lm = Math.min(Math.max(parseInt(limit, 10) || 20, 1), 100);
     const [questions, total] = await Promise.all([
@@ -390,12 +397,42 @@ async function importCsv(req, res, next) {
     if (!req.file) return res.status(400).json({ message: 'CSV file is required (field: file)' });
     let records;
     try {
-      records = parse(req.file.buffer.toString('utf8'), { columns: true, skip_empty_lines: true, trim: true });
+      const csv = new TextDecoder('utf-8', { fatal: true }).decode(req.file.buffer);
+      if (csv.includes('\0')) throw new Error('Binary content');
+      records = parse(csv, {
+        bom: true, skip_empty_lines: true, trim: true, max_record_size: 64000,
+        columns(headers) {
+          const required = ['examName', 'subjectName', 'chapterName', 'questionText', 'optionA', 'optionB', 'correctOption'];
+          if (new Set(headers).size !== headers.length || headers.some((h) => !CSV_COLUMNS.includes(h)) || required.some((h) => !headers.includes(h))) {
+            throw new Error('Invalid columns');
+          }
+          return headers;
+        },
+        on_record(record, context) {
+          if (context.records > 1000) throw new Error('Too many rows');
+          return record;
+        },
+      });
     } catch (err) {
-      return res.status(400).json({ message: 'Could not parse CSV', error: err.message });
+      return res.status(400).json({ message: 'Invalid CSV: check UTF-8 encoding, columns, record sizes and 1000-row limit' });
     }
     if (!records.length) return res.status(400).json({ message: 'CSV has no data rows' });
     if (records.length > 1000) return res.status(400).json({ message: 'Max 1000 rows per import' });
+
+    // Validate every row before any database write, including hierarchy metadata.
+    const validationErrors = [];
+    const { schemas } = require('../middleware/requestSchemas');
+    records.forEach((row, index) => {
+      const metadata = ['exam', 'subject', 'chapter'].every((kind) => schemas.exam.safeParse({
+        name: row[`${kind}Name`], ...(row[`${kind}Slug`] ? { slug: row[`${kind}Slug`] } : {}),
+      }).success);
+      const order = row.orderIndex ? Number(row.orderIndex) : 0;
+      const errors = validateQuestionInput(rowToQuestion(row));
+      if (!metadata || !Number.isInteger(order) || order < 0 || order > 10000 || errors.length) {
+        validationErrors.push({ line: index + 2, error: 'Invalid hierarchy or question fields' });
+      }
+    });
+    if (validationErrors.length) return res.status(400).json({ message: 'Invalid CSV rows', errors: validationErrors.slice(0, 50) });
 
     let imported = 0;
     const errors = [];
@@ -430,7 +467,7 @@ async function importCsv(req, res, next) {
         await Question.create(normalizeQuestionInput(q, chapter._id));
         imported += 1;
       } catch (err) {
-        errors.push({ line, error: err.message });
+        errors.push({ line, error: 'Could not import row' });
       }
     }
     res.status(201).json({ imported, failed: errors.length, errors: errors.slice(0, 50), columns: CSV_COLUMNS });

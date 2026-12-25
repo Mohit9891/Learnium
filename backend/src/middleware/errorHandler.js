@@ -5,6 +5,9 @@ function notFound(req, res, next) {
 // Central error handler — keeps response shape consistent and
 // avoids leaking stack traces in production.
 function errorHandler(err, req, res, next) {
+  if (err?.name === 'MulterError') {
+    return res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ message: 'Invalid upload: one CSV file up to 5 MB is allowed' });
+  }
   // Mongoose bad ObjectId
   if (err && err.name === 'CastError') {
     return res.status(400).json({ message: 'Invalid id format' });

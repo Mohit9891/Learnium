@@ -20,3 +20,15 @@ learnium-updated/
 .vscode/
 *.swp
 *~
+
+# Database backups and private keys must never enter Git.
+backups/
+*.archive
+*.archive.gz
+*.pem
+*.key
+*.p12
+
+# Rebuilt from the public catalogue for each deployment.
+frontend/seo-generated/
+frontend/catalog-check.json

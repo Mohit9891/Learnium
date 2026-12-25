@@ -11,7 +11,7 @@ const COLUMNS = [
 
 const SEED = [
   { id: 'seed-1', col: 'today', text: 'Revise Rotational formulas', tag: 'Physics', mins: 20 },
-  { id: 'seed-2', col: 'week', text: 'Finish Wave Optics PYQs', tag: 'Physics', mins: 45 },
+  { id: 'seed-2', col: 'week', text: 'Finish Wave Optics practice', tag: 'Physics', mins: 45 },
   { id: 'seed-3', col: 'backlog', text: 'Mock 4 — Sunday', tag: 'Mock', mins: 90 },
 ];
 

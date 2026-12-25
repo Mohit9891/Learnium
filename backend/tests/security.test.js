@@ -68,7 +68,7 @@ test('auth rate limits and retired redirect routes work without a database', asy
       const response = await fetch(`${base}/forgot-password`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Learnium-Request': '1' }, body: '{}',
       });
-      assert.equal(response.status, i < 5 ? 200 : 429);
+      assert.equal(response.status, i < 5 ? 400 : 429);
     }
   } finally {
     server.closeAllConnections();

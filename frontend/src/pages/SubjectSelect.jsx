@@ -21,7 +21,7 @@ function subjectProgress(subjectId, chapters) {
 export default function SubjectSelect() {
   usePageMeta({
     title: 'Choose a subject',
-    description: 'Pick a subject to see its chapters and practice previous-year questions on Learnium.',
+    description: 'Pick a subject to see its chapters and practise questions with answers and explanations on Learnium.',
   });
   const { examId } = useParams();
   const [subjects, setSubjects] = useState([]);

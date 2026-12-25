@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Play, ClipboardList } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
+import LoadingIndicator from '../components/LoadingIndicator';
 import ScoreRing from '../components/ScoreRing';
 import HeatStrip from '../components/HeatStrip';
 
@@ -142,7 +143,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {loading && <p className="text-ink/60">Loading your stats...</p>}
+        {loading && <LoadingIndicator label="Loading your stats…" delayedHint />}
         {error && <p className="text-red-600">{error}</p>}
 
         {summary && (
@@ -213,19 +214,16 @@ export default function Dashboard() {
               </div>
             )}
 
-            {/* Premium teaser — deeper analytics reserved for paid tier */}
+            {/* Keep unavailable product work out of the core dashboard promise. */}
             <div className="bg-violet-deep rounded-xl p-6 flex items-center justify-between">
               <div>
                 <p className="font-display font-medium text-lime mb-1">
-                  Deeper insights, coming to Premium
+                  Keep practising to build your insights
                 </p>
                 <p className="text-on-dark-muted text-body-md">
-                  AI Tutor sessions and performance trends.
+                  Your accuracy, streaks and mistake review improve as you practise.
                 </p>
               </div>
-              <span className="text-lime text-caption font-medium whitespace-nowrap ml-4">
-                Coming soon
-              </span>
             </div>
           </>
         )}

@@ -1,4 +1,4 @@
-require('dotenv').config();
+if (process.env.NODE_ENV !== 'production') require('dotenv').config({ quiet: true });
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -10,6 +10,7 @@ const app = express();
 
 app.set('trust proxy', 1);
 app.use(helmet());
+app.use('/api/security', require('./src/routes/securityRoutes'));
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: false }));
 
@@ -40,6 +41,7 @@ const emailLimiter = rateLimit({
 });
 const resetLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, standardHeaders: true, legacyHeaders: false });
 app.use('/api/', globalLimiter);
+app.use('/api', require('./src/middleware/requestSchemas').validateQuery);
 app.post(['/api/auth/login', '/api/auth/register'], authLimiter, emailLimiter);
 app.post('/api/auth/google', authLimiter);
 app.post(['/api/auth/forgot-password', '/api/auth/reset-password'], resetLimiter, emailLimiter);
@@ -64,6 +66,10 @@ const PORT = process.env.PORT || 5000;
 async function start() {
   if (!process.env.JWT_SECRET) {
     console.error('JWT_SECRET is not defined in environment variables');
+    process.exit(1);
+  }
+  if (process.env.NODE_ENV === 'production' && Buffer.byteLength(process.env.JWT_SECRET) < 32) {
+    console.error('Production JWT_SECRET must contain at least 32 bytes');
     process.exit(1);
   }
   await connectDB();

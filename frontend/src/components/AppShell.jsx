@@ -25,6 +25,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
 import Logo from './Logo';
+import LoadingIndicator from './LoadingIndicator';
 import usePageMeta from '../hooks/usePageMeta';
 
 const SECTIONS = [
@@ -403,7 +404,7 @@ export default function AppShell({ children, allowGuest = false }) {
         {/* Page content */}
         <main className="flex-1 pb-20 lg:pb-0">
           {loading ? (
-            <p className="px-6 py-10 text-caption text-ink/50">Loading...</p>
+            <LoadingIndicator label="Getting your workspace ready…" delayedHint />
           ) : user || allowGuest ? (
             children
           ) : (

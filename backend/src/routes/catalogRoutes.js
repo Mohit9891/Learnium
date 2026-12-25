@@ -9,6 +9,13 @@ const {
 } = require('../controllers/catalogController');
 
 // Public catalog — browsing works logged-out; user-scoped filters handled downstream.
+router.get('/catalog/summary', async (req, res, next) => {
+  try {
+    const summary = await require('../services/catalogSummary').getCatalogSummary();
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json(summary);
+  } catch (err) { next(err); }
+});
 router.get('/exams', optionalAuth, getExams);
 router.get('/exams/:examId/subjects', optionalAuth, validateObjectIdParam('examId'), getSubjectsByExam);
 router.get(

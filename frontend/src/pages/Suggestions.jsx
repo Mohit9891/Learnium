@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, X } from 'lucide-react';
 import api from '../api/axios';
+import LoadingIndicator from '../components/LoadingIndicator';
 
 export default function Suggestions() {
   const [chapters, setChapters] = useState([]);
@@ -114,7 +115,7 @@ export default function Suggestions() {
           Generated from your actual attempts — fix the top item first.
         </p>
 
-        {loading && <p className="text-ink/60">Analyzing your prep...</p>}
+        {loading && <LoadingIndicator label="Reviewing your practice…" delayedHint />}
         {error && <p className="text-red-600">{error}</p>}
 
         {!loading && !error && tips.length === 0 && (

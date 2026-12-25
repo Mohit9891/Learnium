@@ -14,13 +14,15 @@ import ThemeToggle from '../components/ThemeToggle';
 
 const LOAD_STEPS = ['Chapter loaded', 'Calibrating difficulty', 'Fetching your history'];
 
-export default function Solve() {
+export default function Solve({ chapterIdOverride, canonicalPath } = {}) {
   usePageMeta({
     title: 'Practice questions',
-    description: 'Solve chapter-wise previous-year questions with instant feedback on Learnium.',
+    description: 'Solve chapter-wise practice questions with instant feedback on Learnium.',
+    path: canonicalPath,
     noindex: true,
   });
-  const { chapterId } = useParams();
+  const params = useParams();
+  const chapterId = chapterIdOverride || params.chapterId;
   const navigate = useNavigate();
 
   const [questions, setQuestions] = useState([]);

@@ -43,7 +43,7 @@ async function verifyGoogle(req, res, next) {
     if (!googleId || !email) {
       return res.status(401).json({ message: 'Google account has no email address' });
     }
-    if (payload.email_verified === false) {
+    if (payload.email_verified !== true) {
       return res.status(401).json({ message: 'Google email is not verified' });
     }
     if (payload.aud !== process.env.GOOGLE_CLIENT_ID) {
@@ -76,14 +76,14 @@ async function verifyGoogle(req, res, next) {
           if (err && (err.code === 11000 || err.codeName === 'E11000')) {
             const byGoogleId = await User.findOne({ googleId });
             if (byGoogleId) {
-              setSession(res, byGoogleId);
+              setSession(res, byGoogleId, 'google');
               return res.json({ user: toPublicUser(byGoogleId) });
             }
           }
           throw err;
         }
       }
-      setSession(res, user);
+      setSession(res, user, 'google');
       return res.json({ user: toPublicUser(user) });
     }
 
@@ -100,7 +100,7 @@ async function verifyGoogle(req, res, next) {
         userByGoogleId.role = 'admin';
         await userByGoogleId.save();
       }
-      setSession(res, userByGoogleId);
+      setSession(res, userByGoogleId, 'google');
       return res.json({ user: toPublicUser(userByGoogleId) });
     }
 
@@ -113,7 +113,7 @@ async function verifyGoogle(req, res, next) {
         avatarUrl: payload.picture || null,
         role: resolveRole(email, 'student'),
       });
-      setSession(res, created);
+      setSession(res, created, 'google');
       return res.status(201).json({ user: toPublicUser(created) });
     } catch (err) {
       if (err && (err.code === 11000 || err.codeName === 'E11000')) {
@@ -127,7 +127,7 @@ async function verifyGoogle(req, res, next) {
             existing.googleId = googleId;
             await existing.save();
           }
-          setSession(res, existing);
+          setSession(res, existing, 'google');
           return res.json({ user: toPublicUser(existing) });
         }
       }

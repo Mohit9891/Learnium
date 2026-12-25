@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, Target, MapPin, GraduationCap } from 'lucide-react';
+import { Flame, Target, GraduationCap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
+import LoadingIndicator from '../components/LoadingIndicator';
 
 export default function Profile() {
   const { user } = useAuth();
@@ -46,7 +47,7 @@ export default function Profile() {
           ← Dashboard
         </Link>
 
-        {loading && <p className="text-ink/60 mt-4">Loading profile...</p>}
+        {loading && <LoadingIndicator label="Loading your profile…" delayedHint />}
         {error && <p className="text-red-600 mt-4">{error}</p>}
 
         {!loading && !error && (
@@ -68,26 +69,20 @@ export default function Profile() {
               )}
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-3 mb-6">
+            <div className="grid sm:grid-cols-2 gap-3 mb-6">
               <div className="rounded-xl border border-hairline-cloud p-4">
                 <p className="flex items-center gap-1.5 text-micro-cap font-semibold uppercase tracking-[0.15em] text-ink/50 mb-1">
                   <Target size={13} /> Target exam
                 </p>
                 <p className="font-display font-medium text-ink-deep">
-                  {user?.examFocus || 'Class 12 + CUET'}
+                  {user?.examFocus || 'Not set'}
                 </p>
               </div>
               <div className="rounded-xl border border-hairline-cloud p-4">
                 <p className="flex items-center gap-1.5 text-micro-cap font-semibold uppercase tracking-[0.15em] text-ink/50 mb-1">
                   <GraduationCap size={13} /> Level
                 </p>
-                <p className="font-display font-medium text-ink-deep">Class 11 / 12</p>
-              </div>
-              <div className="rounded-xl border border-hairline-cloud p-4">
-                <p className="flex items-center gap-1.5 text-micro-cap font-semibold uppercase tracking-[0.15em] text-ink/50 mb-1">
-                  <MapPin size={13} /> Preferred locations
-                </p>
-                <p className="font-display font-medium text-ink-deep">Bangalore · Delhi NCR</p>
+                <p className="font-display font-medium text-ink-deep">Based on your selected exam</p>
               </div>
             </div>
 

@@ -4,11 +4,13 @@ import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import usePageMeta from '../hooks/usePageMeta';
+import AccountTermsNotice from '../components/AccountTermsNotice';
+import LoadingIndicator from '../components/LoadingIndicator';
 
 export default function Register() {
   usePageMeta({
     title: 'Create your free account',
-    description: 'Create a free Learnium account to track progress, streaks and mistakes across Class 10, 12 and CUET practice.',
+    description: 'Create a free Learnium account to save progress, streaks and mistakes across available Class 10, 11 and 12 practice.',
     path: '/register',
     noindex: true,
   });
@@ -40,7 +42,7 @@ export default function Register() {
   }
 
   return (
-    <div className="bg-canvas-dark lm-starfield min-h-screen flex items-center justify-center px-4">
+    <div className="bg-canvas-dark lm-starfield min-h-screen flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <Link
           to="/"
@@ -102,9 +104,10 @@ export default function Register() {
               disabled={loading}
               className="w-full py-3 rounded-md bg-primary text-white font-ui text-sm font-bold uppercase tracking-[0.2px] hover:bg-ink-press transition disabled:opacity-60"
             >
-              {loading ? 'Creating account...' : 'Sign Up'}
+              {loading ? <LoadingIndicator compact label="Creating account…" /> : 'Sign Up'}
             </button>
           </form>
+          <AccountTermsNotice />
 
           <div className="my-4 flex items-center gap-3">
             <span className="h-px flex-1 bg-hairline-cloud" />

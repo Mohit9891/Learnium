@@ -2,9 +2,9 @@ const express = require('express');
 const router = express.Router();
 const authMiddleware = require('../middleware/authMiddleware');
 const { optionalAuth } = require('../middleware/authMiddleware');
+const { schemas: s, validateBody: body } = require('../middleware/requestSchemas');
 const {
   validateObjectIdParam,
-  validateAttempt,
   validateDifficultyQuery,
 } = require('../middleware/validate');
 const {
@@ -30,14 +30,15 @@ router.post(
   '/questions/:id/attempt',
   authMiddleware,
   validateObjectIdParam('id'),
-  validateAttempt,
+  body(s.attempt),
   submitAttempt
 );
-router.post('/questions/:id/bookmark', authMiddleware, validateObjectIdParam('id'), bookmarkQuestion);
+router.post('/questions/:id/bookmark', authMiddleware, validateObjectIdParam('id'), body(s.empty), bookmarkQuestion);
 router.delete(
   '/questions/:id/bookmark',
   authMiddleware,
   validateObjectIdParam('id'),
+  body(s.empty),
   removeBookmark
 );
 

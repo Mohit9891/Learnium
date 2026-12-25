@@ -10,7 +10,7 @@ import { useAuth } from '../context/AuthContext';
 export default function ChapterSelect() {
   usePageMeta({
     title: 'Choose a chapter',
-    description: 'Chapter-wise previous-year question practice with instant feedback on Learnium.',
+    description: 'Chapter-wise practice questions with instant feedback and explanations on Learnium.',
   });
   const { subjectId } = useParams();
   const navigate = useNavigate();

@@ -5,6 +5,9 @@ import ProtectedRoute from './components/ProtectedRoute';
 import RequireAdmin from './components/RequireAdmin';
 import AppShell from './components/AppShell';
 import Landing from './pages/Landing';
+import SiteFooter from './components/SiteFooter';
+import LoadingIndicator from './components/LoadingIndicator';
+import usePageMeta from './hooks/usePageMeta';
 
 // Route-level code splitting: the landing page ships in the initial bundle,
 // every other screen loads on demand. This keeps the first paint small,
@@ -16,7 +19,7 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const AuthCallback = lazy(() => import('./pages/AuthCallback'));
 const ExamSelect = lazy(() => import('./pages/ExamSelect'));
-const ExamLanding = lazy(() => import('./pages/ExamLanding'));
+const CatalogLanding = lazy(() => import('./pages/CatalogLanding'));
 const SubjectSelect = lazy(() => import('./pages/SubjectSelect'));
 const ChapterSelect = lazy(() => import('./pages/ChapterSelect'));
 const Solve = lazy(() => import('./pages/Solve'));
@@ -37,16 +40,14 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
 const AdminContent = lazy(() => import('./pages/admin/AdminContent'));
 const AdminImport = lazy(() => import('./pages/admin/AdminImport'));
+const TrustPage = lazy(() => import('./pages/TrustPage'));
 
 function RouteFallback() {
-  return (
-    <div className="bg-white min-h-screen flex items-center justify-center">
-      <p className="text-caption text-ink/50">Loading…</p>
-    </div>
-  );
+  return <LoadingIndicator fullPage />;
 }
 
 function NotFound() {
+  usePageMeta({ title: 'Page not found', description: 'This page could not be found. Browse Learnium’s available practice chapters.', noindex: true });
   return (
     <div className="bg-white min-h-screen flex items-center justify-center px-4">
       <div className="text-center">
@@ -66,6 +67,9 @@ function App() {
         <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/about" element={<TrustPage page="about" />} />
+          <Route path="/privacy" element={<TrustPage page="privacy" />} />
+          <Route path="/terms" element={<TrustPage page="terms" />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -80,7 +84,10 @@ function App() {
               streaks, bookmarks, and mistakes always belong to a user. */}
           <Route path="/exams" element={<AppShell allowGuest><ExamSelect /></AppShell>} />
           {/* Dedicated, indexable per-exam landing pages (SEO) */}
-          <Route path="/exams/:exam" element={<ExamLanding />} />
+          <Route path="/exams/:exam" element={<CatalogLanding />} />
+          <Route path="/exams/:exam/:subject" element={<CatalogLanding />} />
+          <Route path="/exams/:exam/:subject/:chapter" element={<CatalogLanding />} />
+          <Route path="/exams/:exam/:subject/:chapter/practice" element={<CatalogLanding />} />
           <Route path="/exams/:examId/subjects" element={<AppShell allowGuest><SubjectSelect /></AppShell>} />
           <Route path="/subjects/:subjectId/chapters" element={<AppShell allowGuest><ChapterSelect /></AppShell>} />
           <Route
@@ -213,6 +220,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
+        <SiteFooter />
       </BrowserRouter>
     </AuthProvider>
   );

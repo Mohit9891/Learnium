@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { Question } = require('../models');
+const { literalSearch } = require('../utils/search');
 
 // GET /api/explore?examId&subjectId&chapterId&year&difficulty&search&page&limit
 // Public PYQ/question search. Answers always stripped (same anti-cheat rule
@@ -39,7 +40,7 @@ async function exploreQuestions(req, res, next) {
     if (chapterId) match.chapter = new mongoose.Types.ObjectId(chapterId);
     if (difficulty) match.difficulty = difficulty;
     if (yearNum) match.year = yearNum;
-    if (search) match.questionText = new RegExp(search, 'i');
+    if (search) match.questionText = literalSearch(search);
     pipeline.push({ $match: match });
 
     // Resolve chapter → subject → exam for hierarchy filters + labels.

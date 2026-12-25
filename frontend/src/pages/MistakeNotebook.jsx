@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, RotateCcw } from 'lucide-react';
 import api from '../api/axios';
+import LoadingIndicator from '../components/LoadingIndicator';
 import SearchBar from '../components/SearchBar';
 
 const STATUS_FILTERS = [
@@ -280,7 +281,7 @@ export default function MistakeNotebook() {
           <SearchBar value={query} onChange={setQuery} placeholder="Search mistakes..." />
         </div>
 
-        {loading && <p className="text-ink/60">Loading your mistakes...</p>}
+        {loading && <LoadingIndicator label="Loading your mistakes…" delayedHint />}
         {error && <p className="text-red-600">{error}</p>}
 
         {!loading && !error && dueCount > 0 && (

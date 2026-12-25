@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import api from '../api/axios';
+import LoadingIndicator from '../components/LoadingIndicator';
 import SearchBar from '../components/SearchBar';
 
 const DIFFS = [
@@ -114,7 +115,7 @@ export default function PYQExplorer() {
           </button>
         </div>
 
-        {loading && <p className="text-ink/60">Loading questions...</p>}
+        {loading && <LoadingIndicator label="Loading questions…" delayedHint />}
         {error && <p className="text-red-600">{error}</p>}
 
         {!loading && !error && questions.length === 0 && (

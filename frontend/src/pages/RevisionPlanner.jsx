@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
+import LoadingIndicator from '../components/LoadingIndicator';
 
 const INTERVALS = { unreviewed: 1, reviewing: 3 };
 
@@ -69,7 +70,7 @@ export default function RevisionPlanner() {
           reviewing ones after three.
         </p>
 
-        {loading && <p className="text-ink/60">Loading your queue...</p>}
+        {loading && <LoadingIndicator label="Loading your revision queue…" delayedHint />}
         {error && <p className="text-red-600">{error}</p>}
 
         {!loading && !error && (

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 const SITE = 'https://www.learnium.in';
-const DEFAULT_TITLE = 'Learnium – Free PYQ Practice for Class 10, 12 & CUET';
+const DEFAULT_TITLE = 'Free Class 10–12 MCQ Online Tests with Answers | Learnium';
 
 function setMeta(selector, attr, value) {
   if (!value) return;

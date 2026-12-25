@@ -1,16 +1,13 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import LoadingIndicator from './LoadingIndicator';
 
 export default function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
-    return (
-      <div className="bg-white min-h-screen flex items-center justify-center">
-        <p className="text-ink/60">Loading...</p>
-      </div>
-    );
+    return <LoadingIndicator label="Restoring your session…" fullPage delayedHint />;
   }
 
   if (!user) {

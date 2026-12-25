@@ -4,8 +4,8 @@ const COOKIE_NAME = 'learnium_session';
 function cookieOptions() {
   return { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/api' };
 }
-function setSession(res, user) {
-  const token = jwt.sign({ id: user._id, email: user.email, role: user.role }, process.env.JWT_SECRET, { expiresIn: '8h' });
+function setSession(res, user, authMethod = 'password') {
+  const token = jwt.sign({ id: user._id, email: user.email, role: user.role, authMethod }, process.env.JWT_SECRET, { expiresIn: '8h' });
   res.set('Cache-Control', 'no-store');
   res.cookie(COOKIE_NAME, token, { ...cookieOptions(), maxAge: 8 * 60 * 60 * 1000 });
 }

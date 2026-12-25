@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Play } from 'lucide-react';
 import api from '../api/axios';
+import LoadingIndicator from '../components/LoadingIndicator';
 
 const COUNTS = [10, 20, 30];
 
@@ -85,7 +86,7 @@ export default function MockTests() {
           Exam-pattern tests with negative marking and a timer.
         </p>
 
-        {loading && <p className="text-ink/60">Loading...</p>}
+        {loading && <LoadingIndicator label="Loading mock tests…" delayedHint />}
         {error && <p className="mb-4 text-caption text-red-600 bg-red-50 rounded-md px-3 py-2">{error}</p>}
 
         {!loading && (

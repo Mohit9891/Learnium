@@ -4,6 +4,8 @@ import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import usePageMeta from '../hooks/usePageMeta';
+import AccountTermsNotice from '../components/AccountTermsNotice';
+import LoadingIndicator from '../components/LoadingIndicator';
 
 export default function Login() {
   usePageMeta({
@@ -101,7 +103,7 @@ export default function Login() {
               disabled={loading}
               className="w-full py-3 rounded-md bg-primary text-white font-ui text-sm font-bold uppercase tracking-[0.2px] hover:bg-ink-press transition disabled:opacity-60"
             >
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? <LoadingIndicator compact label="Signing in…" /> : 'Sign In'}
             </button>
           </form>
 
@@ -112,6 +114,7 @@ export default function Login() {
           </div>
 
           <GoogleSignInButton from={from} />
+          <AccountTermsNotice />
 
           <p className="mt-6 text-body-md text-ink/70 text-center">
             Don't have an account?{' '}

@@ -125,7 +125,10 @@ export default function AdminContent() {
     try {
       const payload = toPayload(chapterId, form);
       if (editing === 'new') await adminApi.createQuestion(payload);
-      else await adminApi.updateQuestion(editing, payload);
+      else {
+        const { chapterId: _chapterId, ...updates } = payload;
+        await adminApi.updateQuestion(editing, updates);
+      }
       setEditing(null);
       setNotice('Question saved.');
       loadQuestions();
