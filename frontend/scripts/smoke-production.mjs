@@ -10,7 +10,7 @@ async function check(path, status, verify = () => true) {
     console.log(`PASS ${path}`);
   } catch (error) { failures++; console.error(`FAIL ${path}: ${error.message}`); }
 }
-await check('/', 200, (html) => html.includes('Find your weak topics.') && html.includes('Choose a chapter'));
+await check('/', 200, (html) => html.includes('attempt count.') && html.includes('Explore your exam'));
 for (const path of ['/about', '/privacy', '/terms']) await check(path, 200, (html) => html.includes('<h1'));
 await check('/exams/class-10/science/electricity', 200, (html) => html.includes('Practise Electricity'));
 await check('/exams/jee', 200, (html) => html.includes('JEE Physics') && html.includes('noindex, follow'));
