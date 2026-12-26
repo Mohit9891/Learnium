@@ -37,6 +37,20 @@ test('imports all decisions; approved totals exclude duplicate and thin content'
   assert.ok(Object.values(result.pages).every((p) => !/no sign-up/i.test(p.description)));
 });
 
+test('JEE structure is browseable without database rows and never indexed', () => {
+  const result = buildSeoCatalog(fixture(), map);
+  const jee = result.pages['/exams/jee'];
+  assert.equal(jee.name, 'JEE');
+  assert.equal(jee.noindex, true);
+  assert.equal(jee.children.length, 3);
+  for (const subject of jee.children) {
+    assert.equal(subject.noindex, true);
+    assert.equal(subject.questionCount, 0);
+    assert.deepEqual(subject.children, []);
+    assert.equal(subject.chapterId, undefined);
+  }
+});
+
 test('live count changes update metadata; thin and unapproved chapters never auto-index', () => {
   const data = fixture();
   const physics = data.exams.find((e) => e.slug === 'class-11').subjects[0];
@@ -72,6 +86,7 @@ test('canonical redirects preserve query strings; practice stays noindex with ch
   assert.equal(route('/exams/class-10?q=test').noindex, true);
   assert.equal(route('/exams/class-10/maths/real-numbers/practice').canonical, '/exams/class-10/maths/real-numbers');
   assert.equal(route('/login').noindex, true);
+  assert.equal(route('/login').destination, '/app.html');
 });
 test('catalogue validation rejects count mismatches and API errors do not become zero counts', async () => {
   const data = fixture();

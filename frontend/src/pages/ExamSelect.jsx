@@ -44,7 +44,8 @@ export default function ExamSelect({ initialExams = [] } = {}) {
   }, []);
 
   const filtered = useMemo(
-    () => exams.filter((e) => e.name.toLowerCase().includes(query.trim().toLowerCase())),
+    () => [...exams, ...(!exams.some((e) => e.slug === 'jee') ? [{ name: 'JEE', slug: 'jee', planned: true }] : [])]
+      .filter((e) => e.name.toLowerCase().includes(query.trim().toLowerCase())),
     [exams, query]
   );
 
@@ -108,7 +109,7 @@ export default function ExamSelect({ initialExams = [] } = {}) {
             const pct = examProgress(exam._id, chapters);
             return (
               <Link
-                key={exam._id}
+                key={exam.slug}
                 to={`/exams/${exam.slug}`}
                 className="bg-white rounded-xl p-6 border border-hairline-cloud hover:border-violet transition"
               >
@@ -118,6 +119,8 @@ export default function ExamSelect({ initialExams = [] } = {}) {
                   </div>
                 )}
                 <p className="font-display font-medium text-ink-deep text-heading-sm">{exam.name}</p>
+                {exam.slug === 'jee' && <p className="mt-2 text-sm text-ink/60">Physics · Chemistry · Mathematics</p>}
+                {exam.planned && <p className="mt-2 text-xs text-violet">Chapter content coming soon</p>}
               </Link>
             );
           })}

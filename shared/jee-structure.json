@@ -1,0 +1,9 @@
+{
+  "name": "JEE",
+  "slug": "jee",
+  "subjects": [
+    { "name": "Physics", "slug": "physics" },
+    { "name": "Chemistry", "slug": "chemistry" },
+    { "name": "Mathematics", "slug": "maths" }
+  ]
+}

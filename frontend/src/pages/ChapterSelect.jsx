@@ -5,7 +5,7 @@ import SearchBar from '../components/SearchBar';
 import ProgressRing from '../components/ProgressRing';
 import { RowSkeleton } from '../components/SkeletonLoader';
 import usePageMeta from '../hooks/usePageMeta';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authState';
 
 export default function ChapterSelect() {
   usePageMeta({

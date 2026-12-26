@@ -4,7 +4,8 @@ import { Flag, Pause, SkipForward } from 'lucide-react';
 import api from '../api/axios';
 import QuestionCard from '../components/QuestionCard';
 import QuestionNavPanel, { QuestionNavButton, QuestionNavSheet } from '../components/QuestionNavPanel';
-import BouncingBallTimer, { formatClock } from '../components/BouncingBallTimer';
+import BouncingBallTimer from '../components/BouncingBallTimer';
+import { formatClock } from '../utils/formatClock';
 import PauseMenu from '../components/PauseMenu';
 import ThemeToggle from '../components/ThemeToggle';
 

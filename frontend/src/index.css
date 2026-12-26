@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+.practice-home, .practice-home .font-display { font-family: 'Rubik', sans-serif; }
+.practice-home :is(a, button, summary):focus-visible {
+  outline: 3px solid #6b4eff;
+  outline-offset: 4px;
+}
+
 @keyframes lm-loading-spin {
   to { transform: rotate(360deg); }
 }

@@ -1,11 +1,7 @@
 // Game-style timer: a ball that bounces exactly once per second next to the
 // clock readout. `runKey` restarts the animation (e.g. on resume) so the
 // bounce stays in step with the 1s tick that drives `seconds`.
-export function formatClock(sec) {
-  const s = Math.max(0, Math.floor(sec));
-  const m = Math.floor(s / 60);
-  return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-}
+import { formatClock } from '../utils/formatClock';
 
 export default function BouncingBallTimer({ seconds, paused = false, warn = false, runKey = 0, label = 'Time' }) {
   const ballColor = warn ? 'bg-pink' : 'bg-violet';

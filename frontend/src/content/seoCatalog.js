@@ -31,7 +31,7 @@ export function buildSeoCatalog(catalog, map) {
 
   for (const exam of catalog.exams) {
     const examPath = `/exams/${exam.slug}`;
-    const examName = exam.slug === 'cuet' ? 'CUET' : exam.slug.replace('class-', 'Class ');
+    const examName = exam.slug === 'jee' ? 'JEE' : exam.slug === 'cuet' ? 'CUET' : exam.slug.replace('class-', 'Class ');
     const subjects = [];
     for (const subject of exam.subjects) {
       const subjectPath = `${examPath}/${subjectSlug(subject.name)}`;
@@ -77,7 +77,17 @@ export function buildSeoCatalog(catalog, map) {
     hub(examPath, examName, 'exam', subjects, []);
     redirect(`/exams/${exam.id}/subjects`, examPath);
   }
+  // Publish an honest browseable shell before the optional database setup runs.
+  // No fabricated database IDs, chapters, question counts or practice links.
+  const jeePath = `/exams/${jee.slug}`;
+  const jeeSubjects = jee.subjects.map((subject) => {
+    const path = `${jeePath}/${subject.slug}`;
+    return pages[path] || hub(path, `${jee.name} ${subject.name}`, 'subject', [], [{ path: jeePath, name: jee.name }]);
+  });
+  if (!pages[jeePath]) hub(jeePath, jee.name, 'exam', jeeSubjects, []);
+  else pages[jeePath].children = [...new Map([...pages[jeePath].children, ...jeeSubjects].map((p) => [p.path, p])).values()];
   const unmatched = map.chapters.filter((row) => row.action === 'Index' && !matched.has(row));
   if (unmatched.length) throw new Error(`Approved chapters missing from catalogue: ${unmatched.map((r) => `${r.className} ${r.chapter}`).join(', ')}`);
   return { pages, redirects, removed: [...new Set(removed)], differences };
 }
+import jee from '../../../shared/jee-structure.json' with { type: 'json' };

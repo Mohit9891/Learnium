@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, ClipboardList } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authState';
 import api from '../api/axios';
 import LoadingIndicator from '../components/LoadingIndicator';
 import ScoreRing from '../components/ScoreRing';

@@ -12,7 +12,7 @@ export async function collectCatalog(apiBase, fetcher = fetch) {
   // Supports the currently deployed backend until the aggregate endpoint rolls out.
   const { exams } = await get('/exams');
   const result = [];
-  for (const exam of exams.filter((item) => ['class-10', 'class-11', 'class-12', 'cuet'].includes(item.slug))) {
+  for (const exam of exams.filter((item) => ['class-10', 'class-11', 'class-12', 'cuet', 'jee'].includes(item.slug))) {
     const { subjects } = await get(`/exams/${exam._id}/subjects`);
     const items = [];
     for (const subject of subjects) {

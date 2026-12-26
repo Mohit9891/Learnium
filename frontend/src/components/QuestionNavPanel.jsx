@@ -5,7 +5,7 @@ import { LayoutGrid, X } from 'lucide-react';
 // panel; phones and tablets get a button that opens the same grid as a
 // bottom sheet. Each status maps to one colour; the legend only lists
 // statuses in `legend`.
-export const NAV_STYLES = {
+const NAV_STYLES = {
   correct: { cls: 'bg-green-500 border-green-500 text-white', label: 'Correct' },
   wrong: { cls: 'bg-red-500 border-red-500 text-white', label: 'Wrong' },
   answered: { cls: 'bg-violet border-violet text-white', label: 'Answered' },

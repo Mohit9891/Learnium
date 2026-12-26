@@ -10,6 +10,12 @@ const map = JSON.parse(await readFile(new URL('../src/content/keyword-map.json',
 const catalog = await collectCatalog(process.env.SEO_API_BASE || 'https://learnium-wxsl.onrender.com/api');
 const model = buildSeoCatalog(catalog, map);
 const template = await readFile(new URL('index.html', dist), 'utf8');
+const appShell = template
+  .replace(/<title>[\s\S]*?<\/title>/, '<title>Learnium practice</title>')
+  .replace(/<meta\s+name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow" />')
+  .replace(/<link\s+rel="canonical"[^>]*>/, '')
+  .replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g, '');
+await writeFile(new URL('app.html', dist), appShell);
 const escape = (value) => value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const server = await createServer({ root, server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom' });
 const manifest = { pages: {}, redirects: model.redirects, removed: model.removed, assets: [] };
@@ -17,7 +23,7 @@ try {
   const { renderCatalogPage, renderHome, renderExamIndex } = await server.ssrLoadModule('/src/entry-catalog.jsx');
   // Keep the app runtime on these interactive entry points. Static catalogue pages
   // below need only their ordinary links and stylesheet.
-  await writeFile(new URL('index.html', dist), template.replace('<div id="root"></div>', `<div id="root">${renderHome()}</div>`));
+  await writeFile(new URL('index.html', dist), template.replace('<div id="root"></div>', `<div id="root">${renderHome(catalog)}</div>`));
   const examIndex = template.replace('<div id="root"></div>', `<div id="root">${renderExamIndex(catalog)}</div>`)
     .replace(/<title>[\s\S]*?<\/title>/, '<title>Choose your exam – Class 10, 11 &amp; 12 practice | Learnium</title>')
     .replace(/<link\s+rel="canonical"[^>]*>/, '<link rel="canonical" href="https://www.learnium.in/exams" />')
@@ -46,7 +52,7 @@ try {
     await mkdir(new URL('.', file), { recursive: true });
     await writeFile(file, html);
     manifest.pages[page.path] = { destination, noindex: page.noindex };
-    if (page.kind === 'chapter') manifest.pages[`${page.path}/practice`] = { destination: '/index.html', noindex: true, canonical: page.path };
+    if (page.kind === 'chapter') manifest.pages[`${page.path}/practice`] = { destination: '/app.html', noindex: true, canonical: page.path };
   }
 } finally { await server.close(); }
 

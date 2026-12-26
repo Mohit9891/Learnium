@@ -7,6 +7,10 @@
     "dev": "vite",
     "build": "vite build && node scripts/prerender-trust.mjs && node scripts/prerender-catalog.mjs",
     "test:seo": "node --test scripts/seo.test.mjs",
+    "test:ui": "node scripts/check-ui.mjs",
+    "screenshots": "node scripts/check-ui.mjs --screenshots",
+    "smoke:production": "node scripts/smoke-production.mjs",
+    "test:smoke": "node scripts/test-smoke.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },
@@ -19,6 +23,7 @@
     "react-router-dom": "^7.18.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

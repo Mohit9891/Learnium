@@ -11,8 +11,8 @@ export function renderCatalogPage(page) {
   return renderToStaticMarkup(<StaticRouter location={page.path}><CatalogPageContent page={page} /><SiteFooter /></StaticRouter>);
 }
 
-export function renderHome() {
-  return renderToStaticMarkup(<StaticRouter location="/"><AuthProvider><Landing /><SiteFooter /></AuthProvider></StaticRouter>);
+export function renderHome(catalog) {
+  return renderToStaticMarkup(<StaticRouter location="/"><AuthProvider><Landing initialCatalog={catalog} /><SiteFooter /></AuthProvider></StaticRouter>);
 }
 
 export function renderExamIndex(catalog) {

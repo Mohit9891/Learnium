@@ -20,7 +20,7 @@ export function routeRequest(url, manifest) {
   if (Object.hasOwn(manifest.pages, path)) return { type: 'rewrite', ...manifest.pages[path], noindex: manifest.pages[path].noindex || Boolean(url.search) };
   if (trust.has(path)) return { type: 'rewrite', destination: `${path}.html`, noindex: Boolean(url.search) };
   if (path === '/') return { type: 'rewrite', destination: '/index.html', noindex: Boolean(url.search) };
-  if (appPaths.has(path)) return { type: 'rewrite', destination: '/index.html', noindex: path !== '/exams' || Boolean(url.search) };
+  if (appPaths.has(path)) return { type: 'rewrite', destination: '/app.html', noindex: true };
   if (manifest.assets.includes(path)) return { type: 'next', noindex: path.endsWith('.json') };
   return { type: 'status', status: 404 };
 }

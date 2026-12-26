@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authState';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import usePageMeta from '../hooks/usePageMeta';
 import AccountTermsNotice from '../components/AccountTermsNotice';

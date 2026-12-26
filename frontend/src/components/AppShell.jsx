@@ -22,7 +22,7 @@ import {
   Shield,
   UserPlus,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authState';
 import api from '../api/axios';
 import Logo from './Logo';
 import LoadingIndicator from './LoadingIndicator';
