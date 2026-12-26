@@ -39,24 +39,24 @@ function Header() {
     document.addEventListener('keydown', escape);
     return () => document.removeEventListener('keydown', escape);
   }, [open]);
-  return <header className="sticky top-0 z-50 border-b border-hairline-cloud bg-white/95 backdrop-blur">
+  return <header className="sticky top-0 z-50 border-b border-white/10 bg-canvas-dark/95 text-white backdrop-blur">
     <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-3 px-4 py-3 sm:px-8">
-      <Link to="/" onClick={close} className="flex items-center gap-2 text-xl font-bold text-violet-deep">
+      <Link to="/" onClick={close} className="flex items-center gap-2 text-xl font-bold text-white">
         <Logo className="h-7 w-auto" />Learnium<span className="text-violet">.</span>
       </Link>
-      <nav className="hidden items-center gap-8 text-sm font-medium text-ink/70 md:flex" aria-label="Main navigation">
+      <nav className="hidden items-center gap-8 text-sm font-medium text-white/80 md:flex" aria-label="Main navigation">
         <Link to="/exams" className="hover:text-violet">Practice</Link>
         <a href="#how-it-works" className="hover:text-violet">How it works</a>
       </nav>
       <div className="flex items-center gap-2 sm:gap-4">
-        <Link to={user ? '/dashboard' : '/login'} className="inline-flex min-h-11 items-center text-sm font-medium text-ink/70 hover:text-violet">{user ? 'Dashboard' : 'Log in'}</Link>
+        <Link to={user ? '/dashboard' : '/login'} className="inline-flex min-h-11 items-center text-sm font-medium text-white/80 hover:text-lime">{user ? 'Dashboard' : 'Log in'}</Link>
         <a href="#chapters" className={`${button} hidden md:inline-flex`}>Start practising</a>
-        <button ref={trigger} type="button" onClick={() => setOpen((value) => !value)} className="grid h-11 w-11 place-items-center rounded-lg text-ink md:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation">
+        <button ref={trigger} type="button" onClick={() => setOpen((value) => !value)} className="grid h-11 w-11 place-items-center rounded-lg text-white md:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation">
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
     </div>
-    {open && <nav id="mobile-navigation" className="flex flex-col gap-1 border-t border-hairline-cloud bg-white px-5 py-4 text-sm font-medium md:hidden" aria-label="Mobile navigation">
+    {open && <nav id="mobile-navigation" className="flex flex-col gap-1 border-t border-white/10 bg-canvas-dark px-5 py-4 text-sm font-medium md:hidden" aria-label="Mobile navigation">
       <Link to="/exams" onClick={close} className="py-3">Practice</Link>
       <a href="#how-it-works" onClick={close} className="py-3">How it works</a>
       <a href="#chapters" onClick={close} className={button}>Start practising</a>
@@ -103,15 +103,15 @@ export default function Landing({ initialCatalog = null }) {
     <a href="#home-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:p-4">Skip to content</a>
     <Header />
     <main id="home-content">
-      <section className="bg-gradient-to-b from-white to-[#faf9ff] px-5 py-12 sm:px-8 sm:py-20 lg:py-24">
+      <section className="lm-starfield bg-violet-deep text-white px-5 py-12 sm:px-8 sm:py-20 lg:py-24">
         <div className="mx-auto grid max-w-[1120px] items-center gap-10 lg:grid-cols-2 lg:gap-14">
           <div>
-            <p className="inline-block rounded-full border border-violet/15 bg-violet/5 px-3 py-2 text-xs font-bold uppercase tracking-wider text-violet">Free Class 10 Science practice</p>
-            <h1 className="mt-5 text-4xl font-bold leading-[1.12] tracking-tight text-ink-deep sm:text-5xl lg:text-[3.4rem]">Find your weak topics.<br />Make your next attempt better.</h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-ink/70 sm:text-lg">Practise chapterwise questions, understand your mistakes, and revisit what needs work.</p>
-            <a href="#chapters" className={`${button} mt-8`}>Choose a chapter <ArrowRight size={18} aria-hidden="true" /></a>
-            <Link to="/exams" className="mt-4 block py-2 text-sm font-medium text-violet-deep underline underline-offset-4">Preparing for another class or exam? Explore practice →</Link>
-            <p className="mt-2 text-sm leading-6 text-ink/65">Try this practice question without signing up. Sign in free to solve a chapter quiz and save your progress.</p>
+            <p className="inline-block rounded-full border border-lime/30 bg-lime/10 px-3 py-2 text-xs font-bold uppercase tracking-wider text-lime">Free Class 10 Science practice</p>
+            <h1 className="mt-5 text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">Find your weak topics.<br /><span className="text-lime">Make your next attempt better.</span></h1>
+            <p className="mt-6 max-w-xl text-base leading-8 text-white/80 sm:text-lg">Practise chapterwise questions, understand your mistakes, and revisit what needs work.</p>
+            <a href="#chapters" className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-lime px-5 py-3 text-sm font-bold text-ink-deep hover:brightness-95">Choose a chapter <ArrowRight size={18} aria-hidden="true" /></a>
+            <Link to="/exams" className="mt-4 block py-2 text-sm font-medium text-white underline decoration-lime/60 underline-offset-4">Preparing for another class or exam? Explore practice →</Link>
+            <p className="mt-2 text-sm leading-6 text-white/75">Try this practice question without signing up. Sign in free to solve a chapter quiz and save your progress.</p>
           </div>
           <LandingDemo />
         </div>
