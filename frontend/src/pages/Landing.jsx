@@ -27,7 +27,7 @@ const button = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-x
 const chapterPath = (slug) => `/exams/class-10/science/${slug}`;
 
 function Header() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
   const close = () => setOpen(false);
@@ -50,6 +50,7 @@ function Header() {
       </nav>
       <div className="flex items-center gap-2 sm:gap-4">
         <Link to={user ? '/dashboard' : '/login'} className="inline-flex min-h-11 items-center rounded-md border border-white/15 px-4 text-sm font-medium text-white hover:bg-white/5">{user ? 'Dashboard' : 'Sign in'}</Link>
+        {user && isAdmin && <Link to="/admin" className="hidden min-h-11 items-center rounded-md border border-lime/40 px-4 text-sm font-bold text-lime hover:bg-lime/10 sm:inline-flex">Admin</Link>}
         <Link to={user ? '/exams' : '/register'} className="hidden min-h-11 items-center rounded-md bg-white px-5 text-xs font-bold uppercase text-ink-deep hover:bg-white/90 md:inline-flex">{user ? 'Explore your exam' : 'Create account'}</Link>
         <button ref={trigger} type="button" onClick={() => setOpen((value) => !value)} className="grid h-11 w-11 place-items-center rounded-lg text-white md:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation">
           {open ? <X size={22} /> : <Menu size={22} />}
