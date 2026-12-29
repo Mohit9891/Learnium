@@ -16,7 +16,7 @@ jobs:
           node-version: 22
       - run: node scripts/check-secrets.cjs
       - name: Scan Git history for secrets (redacted)
-        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 git /repo --redact --no-banner
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 git /repo --config=/repo/.gitleaks.toml --redact --no-banner
       - run: npm ci
         working-directory: backend
       - run: node --test tests/*.test.js
