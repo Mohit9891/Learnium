@@ -26,6 +26,7 @@ import { useAuth } from '../context/authState';
 import api from '../api/axios';
 import Logo from './Logo';
 import LoadingIndicator from './LoadingIndicator';
+import SiteFooter from './SiteFooter';
 import usePageMeta from '../hooks/usePageMeta';
 
 const SECTIONS = [
@@ -35,7 +36,7 @@ const SECTIONS = [
       { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard, match: ['/dashboard'] },
       { to: '/exams', label: 'Practice', Icon: BookOpen, match: ['/exams', '/subjects', '/chapters'] },
       { to: '/mocks', label: 'Mock Tests', Icon: ClipboardList, match: ['/mocks'] },
-      { label: 'Flashcards', Icon: Layers, soon: true },
+      { to: '/flashcards', label: 'Flashcards', Icon: Layers, match: ['/flashcards'] },
     ],
   },
   {
@@ -88,7 +89,7 @@ function StatusChip({ label }) {
 function SidebarNav({ onNavigate, className = 'flex-1 overflow-y-auto px-3 py-4' }) {
   const { pathname, search } = useLocation();
   return (
-    <nav className={`${className} space-y-6`}>
+    <nav aria-label="Study navigation" className={`${className} space-y-6`}>
       {SECTIONS.map((section) => (
         <div key={section.title}>
           <p className="px-3 mb-2 text-micro-cap font-semibold uppercase tracking-[0.15em] text-ink/40">
@@ -145,14 +146,14 @@ const TABS = [
   { to: '/mistakes', label: 'Mistakes', Icon: NotebookPen, match: ['/mistakes'] },
 ];
 
-function BottomTabs({ onMore, moreActive }) {
+function BottomTabs({ onMore, moreActive, moreOpen }) {
   const { pathname, search } = useLocation();
   const tab = (active) =>
     `flex flex-col items-center gap-1 py-2.5 w-full text-micro-cap font-medium transition ${
       active ? 'text-violet' : 'text-ink/50'
     }`;
   return (
-    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-hairline-cloud">
+    <nav aria-label="Quick navigation" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-hairline-cloud">
       <ul className="flex">
         {TABS.map((item) => {
           const { to, label, Icon } = item;
@@ -171,6 +172,7 @@ function BottomTabs({ onMore, moreActive }) {
             type="button"
             onClick={onMore}
             aria-haspopup="dialog"
+            aria-expanded={moreOpen}
             aria-current={moreActive ? 'page' : undefined}
             className={`${tab(moreActive)} cursor-pointer`}
           >
@@ -184,8 +186,7 @@ function BottomTabs({ onMore, moreActive }) {
 }
 
 // Phone/tablet "More" sheet: every sidebar destination, plus account actions.
-function MoreSheet({ open, onClose, user, isAdmin, onLogout }) {
-  const location = useLocation();
+function MoreSheet({ open, onClose, user, isAdmin, onLogout, signInState }) {
   const closeRef = useRef(null);
 
   useEffect(() => {
@@ -211,7 +212,7 @@ function MoreSheet({ open, onClose, user, isAdmin, onLogout }) {
 
   const row = 'flex items-center gap-3 px-3 py-2.5 rounded-md text-body-md transition';
   return (
-    <div className="lg:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="All features">
+    <div className="lg:hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="All features">
       <button
         type="button"
         aria-label="Close menu"
@@ -256,7 +257,7 @@ function MoreSheet({ open, onClose, user, isAdmin, onLogout }) {
               </button>
             ) : (
               <>
-                <Link to="/login" state={{ from: location.pathname }} onClick={onClose} className={`${row} text-violet font-medium hover:bg-violet/10`}>
+                <Link to="/login" state={signInState} onClick={onClose} className={`${row} text-violet font-medium hover:bg-violet/10`}>
                   <LogIn size={17} />
                   Sign in
                 </Link>
@@ -301,23 +302,16 @@ function GuestNote() {
   );
 }
 
-export default function AppShell({ children, allowGuest = false }) {
-  const { user, logout, loading, isAdmin } = useAuth();
+export function NavigationFrame({ children, staticPage = false }) {
+  const { user, logout, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [stats, setStats] = useState(null);
+  const onAuthPage = /^\/(login|register|forgot-password|reset-password|auth)(\/|$)/.test(location.pathname);
+  const signInState = onAuthPage ? undefined : { from: location.pathname + location.search };
   const [moreOpen, setMoreOpen] = useState(false);
   const closeMore = useCallback(() => setMoreOpen(false), []);
   // "More" is the active tab on pages the bottom bar doesn't list.
   const moreActive = moreOpen || !TABS.some((t) => isPathActive(location.pathname, location.search, t));
-
-  useEffect(() => {
-    if (!user) return;
-    api
-      .get('/dashboard/summary')
-      .then((res) => setStats(res.data))
-      .catch(() => {});
-  }, [user]);
 
   async function handleLogout() {
     if (await logout()) navigate('/', { replace: true });
@@ -326,7 +320,7 @@ export default function AppShell({ children, allowGuest = false }) {
   return (
     <div className="bg-white min-h-screen lg:flex">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-60 shrink-0 min-h-screen border-r border-hairline-cloud sticky top-0 h-screen">
+      <aside aria-label="Sidebar" className="hidden lg:flex flex-col w-60 shrink-0 min-h-screen border-r border-hairline-cloud sticky top-0 h-screen">
         <div className="px-6 pt-5 pb-1 flex items-center gap-3">
           <Link to="/" className="flex items-center gap-2">
             <Logo className="h-7 w-auto" rounded="rounded-xs" />
@@ -346,7 +340,7 @@ export default function AppShell({ children, allowGuest = false }) {
           ) : (
             <Link
               to="/login"
-              state={{ from: location.pathname }}
+              state={signInState}
               className="flex items-center gap-3 px-3 py-2 w-full rounded-md text-body-md text-ink/60 hover:text-violet transition"
             >
               <LogIn size={17} />
@@ -356,6 +350,45 @@ export default function AppShell({ children, allowGuest = false }) {
         </div>
       </aside>
 
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
+      </div>
+
+      {staticPage ? (
+        <details className="lg:hidden fixed bottom-0 inset-x-0 z-40 flex flex-col-reverse border-t border-hairline-cloud bg-white shadow-lg">
+          <summary className="flex min-h-12 cursor-pointer items-center justify-center gap-2 text-sm font-medium text-violet-deep">
+            <Menu size={18} aria-hidden="true" /> More
+          </summary>
+          <div className="max-h-[70vh] overflow-y-auto border-t border-hairline-cloud">
+            <SidebarNav className="px-3 py-4" />
+            <Link to="/login" className="block border-t border-hairline-cloud px-6 py-3 text-sm font-medium text-violet-deep">Sign in</Link>
+          </div>
+        </details>
+      ) : (
+        <>
+          <BottomTabs onMore={() => setMoreOpen(true)} moreActive={moreActive} moreOpen={moreOpen} />
+          <MoreSheet open={moreOpen} onClose={closeMore} user={user} isAdmin={isAdmin} onLogout={handleLogout} signInState={signInState} />
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function AppShell({ children, allowGuest = false }) {
+  const { user, loading } = useAuth();
+  const { pathname } = useLocation();
+  const [stats, setStats] = useState(null);
+
+  useEffect(() => {
+    if (!user) return;
+    api
+      .get('/dashboard/summary')
+      .then((res) => setStats(res.data))
+      .catch(() => {});
+  }, [user]);
+
+  return (
       <div className="flex-1 min-w-0 flex flex-col min-h-screen">
         {/* Top bar */}
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-hairline-cloud">
@@ -382,7 +415,7 @@ export default function AppShell({ children, allowGuest = false }) {
               {!loading && !user && (
                 <Link
                   to="/login"
-                  state={{ from: location.pathname }}
+                  state={{ from: pathname }}
                   className="text-caption font-medium text-violet hover:underline"
                 >
                   Sign in
@@ -402,7 +435,7 @@ export default function AppShell({ children, allowGuest = false }) {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 pb-20 lg:pb-0">
+        <main className="flex-1">
           {loading ? (
             <LoadingIndicator label="Getting your workspace ready…" delayedHint />
           ) : user || allowGuest ? (
@@ -412,9 +445,5 @@ export default function AppShell({ children, allowGuest = false }) {
           )}
         </main>
       </div>
-
-      <BottomTabs onMore={() => setMoreOpen(true)} moreActive={moreActive} />
-      <MoreSheet open={moreOpen} onClose={closeMore} user={user} isAdmin={isAdmin} onLogout={handleLogout} />
-    </div>
   );
 }

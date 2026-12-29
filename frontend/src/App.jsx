@@ -3,9 +3,8 @@ import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import RequireAdmin from './components/RequireAdmin';
-import AppShell from './components/AppShell';
+import AppShell, { NavigationFrame } from './components/AppShell';
 import Landing from './pages/Landing';
-import SiteFooter from './components/SiteFooter';
 import LoadingIndicator from './components/LoadingIndicator';
 import usePageMeta from './hooks/usePageMeta';
 
@@ -25,6 +24,7 @@ const ChapterSelect = lazy(() => import('./pages/ChapterSelect'));
 const Solve = lazy(() => import('./pages/Solve'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const MistakeNotebook = lazy(() => import('./pages/MistakeNotebook'));
+const Flashcards = lazy(() => import('./pages/Flashcards'));
 const PerformanceAnalysis = lazy(() => import('./pages/PerformanceAnalysis'));
 const Suggestions = lazy(() => import('./pages/Suggestions'));
 const MockTests = lazy(() => import('./pages/MockTests'));
@@ -64,6 +64,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <NavigationFrame>
         <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
@@ -102,6 +103,7 @@ function App() {
           />
 
           {/* Protected — study shell with sidebar + top bar + mobile tabs */}
+          <Route path="/flashcards" element={<AppShell><Flashcards /></AppShell>} />
           <Route
             path="/dashboard"
             element={
@@ -220,7 +222,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
-        <SiteFooter />
+        </NavigationFrame>
       </BrowserRouter>
     </AuthProvider>
   );

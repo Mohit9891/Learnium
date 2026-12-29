@@ -27,7 +27,8 @@ export const trustPages = {
         'Saved attempts, progress summaries, streaks and chapter-level insights.',
         'Rule-based study suggestions drawn from your practice activity.',
         'A study-plan board saved in your browser.',
-        'AI tutor and flashcards are marked “Coming soon”; they are not available features today.',
+        'A seven-card Current electricity flashcard deck with tap-to-reveal words and self-assessed recall. Flashcard progress lasts for the current session only.',
+        'AI tutor is marked “Coming soon”; it is not available today.',
       ] },
       { id: 'team', title: 'Who we are', paragraphs: [
         'Learnium is run by Mukul, a student who wanted a better way to practise than PDFs. “Built for students, by a student” guides the product: less time organising practice, more time learning from it.',
@@ -75,7 +76,7 @@ export const trustPages = {
       ] },
       { id: 'suggestions', title: '7. Study suggestions and future AI features', paragraphs: [
         'Current suggestions use rules based on your practice history, such as accuracy, time taken and unreviewed mistakes. They are guidance, not a definitive assessment of your abilities, and may be incomplete or unhelpful for your circumstances.',
-        'The AI tutor and flashcards are not available yet. Current study suggestions do not send your practice history to an external generative-AI provider. We will update the relevant notices before introducing such processing.',
+        'The AI tutor is not available yet. Flashcards use a hand-authored deck, not generative AI. Current study suggestions do not send your practice history to an external generative-AI provider. We will update the relevant notices before introducing such processing.',
       ] },
       { id: 'feedback', title: '8. Feedback and reports', paragraphs: [
         'We may use feedback, suggestions and corrections you send us to improve Learnium, without an obligation to compensate you. Please do not include unnecessary personal or sensitive information in reports.',

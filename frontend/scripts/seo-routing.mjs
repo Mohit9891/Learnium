@@ -1,5 +1,6 @@
 const appPaths = new Set(['/exams', '/login', '/register', '/forgot-password', '/reset-password', '/auth/callback', '/dashboard', '/mistakes', '/analysis', '/suggestions', '/mocks', '/mocks/run', '/mocks/result', '/pyq', '/revision', '/plan', '/profile', '/settings', '/admin', '/admin/users', '/admin/content', '/admin/import']);
 const trust = new Set(['/about', '/privacy', '/terms']);
+appPaths.add('/flashcards');
 
 export function routeRequest(url, manifest) {
   const path = url.pathname;

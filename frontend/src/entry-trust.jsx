@@ -1,14 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom';
 import TrustPage from './pages/TrustPage';
-import SiteFooter from './components/SiteFooter';
+import { NavigationFrame } from './components/AppShell';
+import { AuthProvider } from './context/AuthContext';
 export { trustPages } from './content/trustPages';
 
 export function renderTrustPage(page) {
   return renderToStaticMarkup(
     <StaticRouter location={`/${page}`}>
-      <TrustPage page={page} />
-      <SiteFooter />
+      <AuthProvider>
+        <NavigationFrame staticPage><TrustPage page={page} /></NavigationFrame>
+      </AuthProvider>
     </StaticRouter>,
   );
 }
