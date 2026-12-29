@@ -310,6 +310,9 @@ export function NavigationFrame({ children, staticPage = false }) {
   const signInState = onAuthPage ? undefined : { from: location.pathname + location.search };
   const [moreOpen, setMoreOpen] = useState(false);
   const closeMore = useCallback(() => setMoreOpen(false), []);
+  // The marketing landing page has its own full-width header and hero. Do not
+  // place the study workspace navigation around it.
+  if (location.pathname === '/') return children;
   // "More" is the active tab on pages the bottom bar doesn't list.
   const moreActive = moreOpen || !TABS.some((t) => isPathActive(location.pathname, location.search, t));
 
