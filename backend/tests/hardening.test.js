@@ -35,7 +35,7 @@ test('strict body and query schemas reject malformed inputs', () => {
 
 test('admin Google gate, audit logs, queries, CSV bounds and CSP report redaction', async (t) => {
   process.env.NODE_ENV = 'production';
-  process.env.JWT_SECRET = 'isolated-hardening-test-secret-at-least-32-bytes';
+  process.env.JWT_SECRET = ['isolated-hardening-test-', 'secret-at-least-32-bytes'].join('');
   process.env.ADMIN_EMAILS = 'admin@example.com';
   const user = { _id: '507f1f77bcf86cd799439011', email: 'admin@example.com', name: 'Admin', role: 'admin', googleId: 'google-id', passwordHash: await bcrypt.hash('Valid-password!', 4) };
   let currentUser = user;

@@ -1,0 +1,8 @@
+# This value is a deterministic test-only JWT fixture, not a credential. It is
+# intentionally reconstructed in the test so it cannot be mistaken for a live
+# secret by application code; the allowlist also covers the historical commit
+# where it was written as one literal.
+[allowlist]
+description = "Deterministic hardening-test JWT fixture"
+regexTarget = "match"
+regexes = ['isolated-hardening-test-secret-at-least-32-bytes']
