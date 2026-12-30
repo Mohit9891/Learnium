@@ -48,17 +48,35 @@ await page.route('**/*', async (route) => {
 try {
   await page.goto('http://127.0.0.1:4175/');
   await page.getByRole('heading', { level: 1 }).waitFor();
-  await page.getByRole('button', { name: 'C 8 V', exact: true }).click();
-  await page.getByText('Correct — 8 V.', { exact: true }).waitFor();
+  const quiz = page.getByRole('region', { name: 'Try a question', exact: true });
+  await quiz.getByRole('button', { name: '30', exact: true }).click();
+  await quiz.getByText('Not quite.', { exact: true }).waitFor();
+  const notebook = page.getByRole('article', { name: 'Mistake notebook', exact: true });
+  await notebook.getByRole('button', { name: 'Hidden words, press to show' }).click();
+  await notebook.getByRole('button', { name: 'Got it, cross it off' }).click();
+  await notebook.getByText('No missed answers here. Try the quiz above.').waitFor();
+  for (const answer of ['60 kg', 'EPH', '1024', '1 s']) {
+    await quiz.getByRole('button', { name: /^Next card/ }).click();
+    await quiz.getByRole('button', { name: answer, exact: true }).click();
+    await quiz.getByText('Correct.', { exact: true }).waitFor();
+  }
+  await quiz.getByRole('button', { name: /^See score/ }).click();
+  await quiz.getByRole('heading', { name: 'You got 4 of 5' }).waitFor();
+  await quiz.getByRole('button', { name: 'Start again' }).click();
+  await quiz.focus();
+  await page.keyboard.press('b');
+  await quiz.getByText('Correct.', { exact: true }).waitFor();
   for (const width of [360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `Overflow at ${width}px`);
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('navigation', { name: 'Mobile navigation' }).waitFor();
-  await page.keyboard.press('Escape');
-  assert.equal(await page.getByRole('button', { name: 'Open menu' }).getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.getByRole('complementary', { name: 'Sidebar' }).count(), 0);
+  await page.getByRole('button', { name: 'JEE', exact: true }).click();
+  await page.getByRole('link', { name: 'Open JEE', exact: true }).waitFor();
+  await page.getByRole('link', { name: 'Sign in', exact: true }).first().click();
+  await page.getByRole('heading', { name: 'Welcome back' }).waitFor();
+  assert.equal(await page.getByRole('complementary', { name: 'Sidebar' }).count(), 0);
   await page.goto('http://127.0.0.1:4175/exams/jee');
   await page.getByRole('heading', { level: 1, name: 'JEE practice questions' }).waitFor();
   assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, follow');
@@ -85,6 +103,6 @@ try {
   await page.getByText('Correct this time!', { exact: true }).waitFor();
   if (capture) await page.locator('div.max-w-3xl').screenshot({ path: fileURLToPath(new URL('../public/images/mistake-review.png', import.meta.url)) });
   assert.deepEqual(errors, [], 'No uncaught browser errors');
-  console.log('Passed: demo feedback, four viewport sizes, mobile menu keyboard dismissal, JEE noindex/empty subjects, sample quiz completion, mistake retry.');
+  console.log('Passed: five-card demo, notebook review, restart and keyboard input, four viewport sizes, public navigation, JEE noindex, sample quiz completion, mistake retry.');
   if (capture) console.log('Captured actual product screens using local sample data, not production student records.');
 } finally { await browser.close(); await server.close(); }

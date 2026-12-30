@@ -1,0 +1,35 @@
+/* Landing-only additions from the supplied card design. Shared app styles stay intact. */
+.landing-cards { font-family: 'Rubik', sans-serif; }
+.landing-cards :is(button,a):focus-visible { outline: 3px solid #6a5fc1; outline-offset: 3px; }
+.landing-cards .bg-violet-dim { background-color: #5b50b0; }
+@keyframes lm-strike { from { background-size: 0 3px; } to { background-size: 100% 3px; } }
+.lm-strike { background: linear-gradient(var(--color-pink),var(--color-pink)) 0 55% / 100% 3px no-repeat; animation: lm-strike 420ms cubic-bezier(.32,.72,0,1); }
+.lm-fan { --fan-w: 312px; --fan-h: 540px; --fan-step: 4.5deg; position: relative; height: var(--fan-h); }
+.lm-leaf { position: absolute; top: 0; left: calc(50% - var(--fan-w) / 2); width: var(--fan-w); height: var(--fan-h); border: 5px solid var(--fan-gap,var(--color-canvas-dark)); border-radius: 23px; transform: rotate(calc(var(--fan-d) * var(--fan-step))); transform-origin: 50% 150%; transition: transform 500ms cubic-bezier(.2,.8,.2,1), background-color 300ms; }
+.lm-leaf-name { display: none; }
+.lm-fan-quiz { --fan-pad: 8px; --fan-h: 600px; margin-top: 24px; }
+.lm-fan-exams { --fan-h: 460px; --fan-step: 6deg; --fan-gap: var(--color-night); }
+@media (min-width:640px) {
+  .lm-fan { --fan-w:400px; --fan-step:6.5deg; }
+  .lm-fan-quiz { --fan-h:560px; }
+  .lm-fan-exams { --fan-w:420px; --fan-h:448px; --fan-step:10deg; }
+  .lm-leaf-name { display:block; font-size:16px; }
+  .lm-fan-exams .lm-leaf-name { font-size:26px; letter-spacing:-.03em; }
+}
+@media (min-width:1024px) { .lm-fan-quiz { --fan-w:360px; --fan-step:5deg; margin-top:0; } .lm-fan-quiz .lm-leaf-name { font-size:13px; } }
+@media (min-width:1280px) { .lm-fan-quiz { --fan-w:400px; --fan-step:6.8deg; } .lm-fan-quiz .lm-leaf-name { font-size:15px; } }
+@media (max-width:350px) { .lm-fan { --fan-w:280px; } .lm-fan-quiz { --fan-h:660px; } }
+@keyframes lm-wipe { from { background-size:0 100%; } to { background-size:100% 100%; } }
+@keyframes lm-uncover { from { color:transparent; } to { color:var(--color-ink-deep); } }
+.lm-word { display:inline-block; max-width:100%; cursor:pointer; border-radius:6px; padding:0 .14em .06em; letter-spacing:inherit; text-align:left; color:transparent; background:linear-gradient(var(--color-lime),var(--color-lime)) no-repeat 0 0 / 0 100% var(--color-pink); }
+.lm-word-open { color:var(--color-ink-deep); background-size:100% 100%; transition:background-size 420ms cubic-bezier(.3,.7,.2,1),color 150ms linear 160ms; }
+.lm-word-intro { animation:lm-wipe 700ms cubic-bezier(.3,.7,.2,1) 500ms backwards,lm-uncover 200ms linear 750ms backwards; }
+.lm-wipe { background-image:linear-gradient(var(--color-lime),var(--color-lime)); background-repeat:no-repeat; background-size:100% 100%; animation:lm-wipe 420ms cubic-bezier(.3,.7,.2,1); }
+.lm-deck-card { --deck-tab:40px; --deck-drop:44px; --deck-h:600px; display:flex; flex-direction:column; min-height:var(--deck-h); margin-bottom:24px; border:5px solid var(--color-canvas-dark); border-radius:23px; }
+.lm-deck-name { display:block; width:100%; height:var(--deck-tab); padding:4px 20px 0; border-radius:18px; text-align:left; }
+.lm-deck-body { display:grid; gap:28px; flex:1; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr; align-items:center; padding:12px 20px 24px; }
+@media (min-width:640px) { .lm-deck-card { --deck-tab:44px; --deck-drop:68px; } .lm-deck-name { padding:4px 32px 0; font-size:18px; } .lm-deck-body { padding:16px 32px 32px; } }
+@media (min-width:1024px) { .lm-deck-card { --deck-h:480px; } .lm-deck-name { padding-inline:48px; } .lm-deck-body { grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:48px; grid-template-rows:none; padding:0 48px 32px; } }
+@media (min-height:850px), (min-width:1024px) and (min-height:740px) { .lm-deck-card { position:sticky; top:calc(8px + var(--deck-i) * var(--deck-tab)); min-height:calc(var(--deck-h) + var(--deck-after) * var(--deck-tab)); } }
+.lm-end-card { position:absolute; inset:0; border:5px solid var(--color-night); border-radius:23px; }
+@media (prefers-reduced-motion:reduce) { .lm-strike,.lm-word,.lm-wipe { animation:none; } .lm-leaf,.lm-word { transition:none; } }
