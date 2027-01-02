@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const authMiddleware = require('../middleware/authMiddleware');
 const { optionalAuth } = require('../middleware/authMiddleware');
 const { schemas: s, validateBody: body } = require('../middleware/requestSchemas');
 const {
