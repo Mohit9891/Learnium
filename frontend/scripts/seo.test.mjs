@@ -27,9 +27,9 @@ function fixture() {
 
 test('imports all decisions; approved totals exclude duplicate and thin content', () => {
   const result = buildSeoCatalog(fixture(), map);
-  assert.equal(Object.values(result.pages).filter((p) => p.kind === 'chapter' && !p.noindex).length, 40);
+  assert.equal(Object.values(result.pages).filter((p) => p.kind === 'chapter' && !p.noindex).length, 42);
   assert.equal(result.pages['/exams/class-10'].questionCount, 1150);
-  assert.equal(result.pages['/exams/class-11/physics'].questionCount, 80);
+  assert.equal(result.pages['/exams/class-11/physics'].questionCount, 60);
   assert.equal(result.pages['/exams/class-12/physics'].questionCount, 280);
   assert.equal(result.pages['/exams/cuet'].noindex, true);
   assert.ok(result.removed.includes('/exams/class-12/physics/laws-of-motion'));
@@ -59,7 +59,7 @@ test('live count changes update metadata; thin and unapproved chapters never aut
   chem.chapters[0].questionCount = 100;
   const result = buildSeoCatalog(data, map);
   assert.match(result.pages['/exams/class-11/physics/thermodynamics'].title, /21 Questions/);
-  assert.ok(result.pages['/exams/class-12/chemistry/solutions'].noindex);
+  assert.equal(result.pages['/exams/class-12/chemistry/solutions'].noindex, false);
   physics.chapters[0].questionCount = 0;
   assert.ok(buildSeoCatalog(data, map).pages['/exams/class-11/physics/laws-of-motion'].noindex);
 });

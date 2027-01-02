@@ -49,13 +49,13 @@ try {
   await page.goto('http://127.0.0.1:4175/');
   await page.getByRole('heading', { level: 1 }).waitFor();
   const quiz = page.getByRole('region', { name: 'Try a question', exact: true });
-  await quiz.getByRole('button', { name: '30', exact: true }).click();
+  await quiz.getByRole('button', { name: '1.5 V', exact: true }).click();
   await quiz.getByText('Not quite.', { exact: true }).waitFor();
   const notebook = page.getByRole('article', { name: 'Mistake notebook', exact: true });
   await notebook.getByRole('button', { name: 'Hidden words, press to show' }).click();
   await notebook.getByRole('button', { name: 'Got it, cross it off' }).click();
   await notebook.getByText('No missed answers here. Try the quiz above.').waitFor();
-  for (const answer of ['60 kg', 'EPH', '1024', '1 s']) {
+  for (const answer of ['Interference of reflected light', 'Higher pressure raises water’s boiling point', 'Inertia of rest', 'Forward biased']) {
     await quiz.getByRole('button', { name: /^Next card/ }).click();
     await quiz.getByRole('button', { name: answer, exact: true }).click();
     await quiz.getByText('Correct.', { exact: true }).waitFor();
@@ -64,7 +64,7 @@ try {
   await quiz.getByRole('heading', { name: 'You got 4 of 5' }).waitFor();
   await quiz.getByRole('button', { name: 'Start again' }).click();
   await quiz.focus();
-  await page.keyboard.press('b');
+  await page.keyboard.press('c');
   await quiz.getByText('Correct.', { exact: true }).waitFor();
   for (const width of [360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });

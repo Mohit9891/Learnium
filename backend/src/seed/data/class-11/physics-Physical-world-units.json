@@ -1,7 +1,7 @@
 {
  "exam": { "name": "Class 11", "slug": "class-11" },
   "subject": { "name": "Physics", "slug": "physics" },
-  "chapter": { "name": "Physical World and Units", "slug": "physical-world-units", "orderIndex": 1 },
+ "chapter": { "name": "Units and Measurements", "slug": "units-and-measurements", "orderIndex": 1 },
 "questions": [
 {
 "questionText": "Which branch of physics primarily deals with the study of motion and the forces causing it?",
@@ -69,17 +69,17 @@
 "tags": ["derived-units", "force"]
 },
 {
-"questionText": "The dimensional formula of force is:",
+"questionText": "The dimensional formula of energy density is:",
 "options": [
 { "id": "A", "text": "[M L T^-2]" },
-{ "id": "B", "text": "[M L^2 T^-2]" },
-{ "id": "C", "text": "[M L^-1 T^-2]" },
+{ "id": "B", "text": "[M L^-1 T^-2]" },
+{ "id": "C", "text": "[M L^2 T^-2]" },
 { "id": "D", "text": "[M T^-2]" }
 ],
-"correctOption": "A",
-"explanation": "Force = mass × acceleration = M × LT⁻² = MLT⁻².",
+"correctOption": "B",
+"explanation": "Pressure is force per unit area, so its dimensions are [MLT⁻²]/[L²] = [ML⁻¹T⁻²].",
 "difficulty": "easy",
-"tags": ["dimensions", "force"]
+"tags": ["dimensions", "pressure"]
 },
 {
 "questionText": "Which prefix represents a factor of 10⁻⁹?",
@@ -193,9 +193,9 @@
 { "id": "D", "text": "[M T^-2]" }
 ],
 "correctOption": "A",
-"explanation": "Pressure = Force/Area = (MLT⁻²)/L² = ML⁻¹T⁻².",
+"explanation": "Energy density is energy per unit volume, so its dimensions are [ML²T⁻²]/[L³] = [ML⁻¹T⁻²].",
 "difficulty": "medium",
-"tags": ["pressure", "dimensions"]
+"tags": ["energy-density", "dimensions"]
 },
 {
 "questionText": "If the radius of a sphere is measured with a percentage error of 2%, the maximum percentage error in its volume is:",

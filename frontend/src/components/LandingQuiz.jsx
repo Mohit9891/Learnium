@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import CardFan from './CardFan';
 
 const QUESTIONS = [
-  { id: 'phone-charge', subject: 'Maths', q: 'Your phone is at 20% and gains 2% every minute. How many minutes to 100%?', options: ['30', '40', '50', '80'], answer: 1, why: 'You need 80% more, and 80 ÷ 2 = 40 minutes.' },
-  { id: 'moon-mass', subject: 'Physics', q: 'You are 60 kg on Earth. You fly to the Moon. What is your mass there?', options: ['10 kg', '0 kg', '60 kg', '360 kg'], answer: 2, why: 'Only weight changes with gravity. Mass stays the same, so you are still 60 kg of you.' },
-  { id: 'cat-dog', subject: 'Reasoning', q: 'If CAT is written as DBU, how is DOG written?', options: ['EPH', 'CNF', 'EPG', 'DPH'], answer: 0, why: 'Each letter moves one step forward: D to E, O to P, G to H.' },
-  { id: 'rumour', subject: 'Maths', q: 'One person knows a rumour, and the number doubles every hour. How many know after 10 hours?', options: ['20', '100', '512', '1024'], answer: 3, why: 'Doubling 10 times gives 2¹⁰ = 1024. Gossip is exponential.' },
-  { id: 'phone-drop', subject: 'Physics', q: 'You drop your phone from 5 m, with g = 10 m/s². Ignoring air resistance, how long until impact?', options: ['0.5 s', '1 s', '2 s', '5 s'], answer: 1, why: 'h = ½gt², so 5 = 5t² and t = 1 second.' },
+  { id: 'current-electricity', subject: 'Class 12 Physics · Current Electricity', q: 'A 2 Ω charger draws 3 A. What potential difference is it using?', options: ['1.5 V', '5 V', '6 V', '9 V'], answer: 2, why: 'Ohm’s law gives V = IR = 3 × 2 = 6 V.' },
+  { id: 'wave-optics', subject: 'Class 12 Physics · Wave Optics', q: 'Why can a thin soap film show rainbow-like colours in sunlight?', options: ['Reflection from one surface only', 'Interference of reflected light', 'Light stops in the film', 'The film creates new colours'], answer: 1, why: 'Reflections from the two surfaces interfere. Different wavelengths are strengthened at different thicknesses.' },
+  { id: 'thermodynamics', subject: 'Class 11 Physics · Thermodynamics', q: 'Why does food cook faster in a pressure cooker?', options: ['The flame becomes hotter', 'Pressure lowers water’s boiling point', 'Higher pressure raises water’s boiling point', 'Food loses all its heat'], answer: 2, why: 'Higher pressure raises water’s boiling point, so the food cooks at a higher temperature.' },
+  { id: 'laws-of-motion', subject: 'Class 11 Physics · Laws of Motion', q: 'When a bus suddenly starts, passengers seem to fall backwards mainly because of:', options: ['Inertia of rest', 'Inertia of motion', 'Conservation of charge', 'Buoyant force'], answer: 0, why: 'Their feet move with the bus, but the upper body tends to remain at rest: inertia of rest.' },
+  { id: 'semiconductor', subject: 'Class 12 Physics · Semiconductor Electronics', q: 'An LED normally glows when its p–n junction is:', options: ['Reverse biased', 'Forward biased', 'Open circuited', 'At absolute zero'], answer: 1, why: 'Forward bias lets carriers recombine near the junction and release energy as light.' },
 ];
 const BUTTON = 'inline-flex h-13 shrink-0 cursor-pointer items-center rounded-md bg-ink-deep px-5 font-bold text-white whitespace-nowrap hover:bg-violet-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet';
 const LAST = QUESTIONS.length;

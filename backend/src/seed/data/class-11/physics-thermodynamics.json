@@ -1,0 +1,175 @@
+{
+  "exam": { "name": "Class 11", "slug": "class-11" },
+  "subject": { "name": "Physics", "slug": "physics" },
+  "chapter": { "name": "Thermodynamics", "slug": "thermodynamics", "orderIndex": 12 },
+  "questions": [
+    {
+      "questionText": "Which quantity is a state function for a thermodynamic system?",
+      "options": [{ "id": "A", "text": "Heat supplied" }, { "id": "B", "text": "Work done" }, { "id": "C", "text": "Internal energy" }, { "id": "D", "text": "Path length" }],
+      "correctOption": "C",
+      "explanation": "Internal energy is determined by the state of the system, not by the path used to reach that state. Heat and work are path functions.",
+      "difficulty": "easy",
+      "tags": ["state-function", "internal-energy"]
+    },
+    {
+      "questionText": "The zeroth law of thermodynamics provides the basis for defining:",
+      "options": [{ "id": "A", "text": "Pressure" }, { "id": "B", "text": "Temperature" }, { "id": "C", "text": "Entropy" }, { "id": "D", "text": "Specific heat" }],
+      "correctOption": "B",
+      "explanation": "The zeroth law establishes transitivity of thermal equilibrium and gives meaning to the concept of temperature.",
+      "difficulty": "easy",
+      "tags": ["zeroth-law", "temperature"]
+    },
+    {
+      "questionText": "For an ideal gas, the internal energy depends only on its:",
+      "options": [{ "id": "A", "text": "Pressure" }, { "id": "B", "text": "Volume" }, { "id": "C", "text": "Temperature" }, { "id": "D", "text": "Pressure and volume separately" }],
+      "correctOption": "C",
+      "explanation": "The internal energy of an ideal gas is a function of temperature alone because its intermolecular potential energy is neglected.",
+      "difficulty": "easy",
+      "tags": ["ideal-gas", "internal-energy"]
+    },
+    {
+      "questionText": "The first law of thermodynamics is a statement of conservation of:",
+      "options": [{ "id": "A", "text": "Mass" }, { "id": "B", "text": "Linear momentum" }, { "id": "C", "text": "Energy" }, { "id": "D", "text": "Charge" }],
+      "correctOption": "C",
+      "explanation": "The first law relates change in internal energy to heat supplied and work done, expressing conservation of energy.",
+      "difficulty": "easy",
+      "tags": ["first-law", "conservation-of-energy"]
+    },
+    {
+      "questionText": "When a gas expands against an external pressure, the work done by the gas is taken as positive in the convention used in NCERT when:",
+      "options": [{ "id": "A", "text": "Work is done on the gas" }, { "id": "B", "text": "Work is done by the gas" }, { "id": "C", "text": "The gas is cooled" }, { "id": "D", "text": "The volume is constant" }],
+      "correctOption": "B",
+      "explanation": "In the physics convention, work done by the system during expansion is positive; work done on it is negative.",
+      "difficulty": "easy",
+      "tags": ["work", "sign-convention"]
+    },
+    {
+      "questionText": "For an isochoric process, the work done by an ideal gas is:",
+      "options": [{ "id": "A", "text": "Positive" }, { "id": "B", "text": "Negative" }, { "id": "C", "text": "Zero" }, { "id": "D", "text": "Infinite" }],
+      "correctOption": "C",
+      "explanation": "Isochoric means constant volume. Since work is the area under a P–V curve, W = ∫P dV = 0.",
+      "difficulty": "easy",
+      "tags": ["isochoric-process", "work"]
+    },
+    {
+      "questionText": "In an isothermal process for an ideal gas, the change in internal energy is:",
+      "options": [{ "id": "A", "text": "Positive" }, { "id": "B", "text": "Negative" }, { "id": "C", "text": "Zero" }, { "id": "D", "text": "Equal to the pressure" }],
+      "correctOption": "C",
+      "explanation": "Temperature remains constant in an isothermal process, and ideal-gas internal energy depends only on temperature.",
+      "difficulty": "easy",
+      "tags": ["isothermal-process", "ideal-gas"]
+    },
+    {
+      "questionText": "For a perfect gas undergoing adiabatic expansion, the heat exchanged with the surroundings is:",
+      "options": [{ "id": "A", "text": "Maximum" }, { "id": "B", "text": "Zero" }, { "id": "C", "text": "Equal to the work done" }, { "id": "D", "text": "Equal to the change in pressure" }],
+      "correctOption": "B",
+      "explanation": "An adiabatic process is defined by Q = 0. During expansion, the gas does work at the expense of its internal energy.",
+      "difficulty": "easy",
+      "tags": ["adiabatic-process", "heat"]
+    },
+    {
+      "questionText": "The equation for an adiabatic change of an ideal gas is:",
+      "options": [{ "id": "A", "text": "PV = constant" }, { "id": "B", "text": "P/V = constant" }, { "id": "C", "text": "PV^γ = constant" }, { "id": "D", "text": "P + V = constant" }],
+      "correctOption": "C",
+      "explanation": "For a reversible adiabatic process of an ideal gas, PV^γ remains constant, where γ is the ratio of specific heats.",
+      "difficulty": "easy",
+      "tags": ["adiabatic-process", "equation-of-state"]
+    },
+    {
+      "questionText": "A gas absorbs 500 J of heat and does 200 J of work. Its change in internal energy is:",
+      "options": [{ "id": "A", "text": "300 J" }, { "id": "B", "text": "700 J" }, { "id": "C", "text": "−300 J" }, { "id": "D", "text": "−700 J" }],
+      "correctOption": "A",
+      "explanation": "Using ΔU = Q − W for work done by the gas: ΔU = 500 − 200 = 300 J.",
+      "difficulty": "medium",
+      "tags": ["first-law", "numerical"]
+    },
+    {
+      "questionText": "One mole of an ideal gas expands isothermally at temperature T from volume V₁ to V₂. The work done is:",
+      "options": [{ "id": "A", "text": "R T ln(V₂/V₁)" }, { "id": "B", "text": "R T(V₂ − V₁)" }, { "id": "C", "text": "R(V₂/V₁)T²" }, { "id": "D", "text": "Zero" }],
+      "correctOption": "A",
+      "explanation": "For an isothermal ideal-gas expansion, W = ∫(RT/V)dV = RT ln(V₂/V₁).",
+      "difficulty": "medium",
+      "tags": ["isothermal-process", "work", "numerical"]
+    },
+    {
+      "questionText": "For a cyclic thermodynamic process, the change in internal energy is:",
+      "options": [{ "id": "A", "text": "Positive" }, { "id": "B", "text": "Negative" }, { "id": "C", "text": "Zero" }, { "id": "D", "text": "Equal to the heat absorbed" }],
+      "correctOption": "C",
+      "explanation": "A cycle returns the system to its initial state. Since internal energy is a state function, ΔU over a cycle is zero.",
+      "difficulty": "easy",
+      "tags": ["cyclic-process", "state-function"]
+    },
+    {
+      "questionText": "The efficiency of a heat engine is defined as the ratio of:",
+      "options": [{ "id": "A", "text": "Heat rejected to heat absorbed" }, { "id": "B", "text": "Work output to heat input" }, { "id": "C", "text": "Heat input to work output" }, { "id": "D", "text": "Work output to heat rejected" }],
+      "correctOption": "B",
+      "explanation": "Efficiency η = useful work output divided by heat absorbed from the source: η = W/Q₁.",
+      "difficulty": "easy",
+      "tags": ["heat-engine", "efficiency"]
+    },
+    {
+      "questionText": "A heat engine absorbs 1000 J from a source and rejects 600 J to a sink. Its efficiency is:",
+      "options": [{ "id": "A", "text": "20%" }, { "id": "B", "text": "40%" }, { "id": "C", "text": "60%" }, { "id": "D", "text": "160%" }],
+      "correctOption": "B",
+      "explanation": "Work output is Q₁ − Q₂ = 400 J. Therefore η = 400/1000 = 0.40 = 40%.",
+      "difficulty": "medium",
+      "tags": ["heat-engine", "efficiency", "numerical"]
+    },
+    {
+      "questionText": "The coefficient of performance of a refrigerator is the ratio of heat removed from the cooled space to:",
+      "options": [{ "id": "A", "text": "Work supplied" }, { "id": "B", "text": "Heat rejected" }, { "id": "C", "text": "Temperature of the room" }, { "id": "D", "text": "Mass of refrigerant" }],
+      "correctOption": "A",
+      "explanation": "For a refrigerator, COP = Q₂/W, where Q₂ is heat removed from the cold reservoir and W is work supplied.",
+      "difficulty": "medium",
+      "tags": ["refrigerator", "coefficient-of-performance"]
+    },
+    {
+      "questionText": "The second law of thermodynamics rules out a heat engine that converts all absorbed heat into work because:",
+      "options": [{ "id": "A", "text": "Heat has no energy" }, { "id": "B", "text": "Some heat must be rejected to a sink" }, { "id": "C", "text": "Work cannot be measured" }, { "id": "D", "text": "Pressure is always zero" }],
+      "correctOption": "B",
+      "explanation": "The second law requires a heat engine to reject some heat to a lower-temperature reservoir; no cyclic engine can have 100% efficiency.",
+      "difficulty": "easy",
+      "tags": ["second-law", "heat-engine"]
+    },
+    {
+      "questionText": "The efficiency of a Carnot engine operating between temperatures T₁ and T₂, with T₁ > T₂, is:",
+      "options": [{ "id": "A", "text": "T₂/T₁" }, { "id": "B", "text": "1 − T₂/T₁" }, { "id": "C", "text": "1 − T₁/T₂" }, { "id": "D", "text": "T₁ − T₂" }],
+      "correctOption": "B",
+      "explanation": "The Carnot efficiency is η = 1 − T₂/T₁, with both temperatures measured on the absolute Kelvin scale.",
+      "difficulty": "medium",
+      "tags": ["carnot-engine", "efficiency"]
+    },
+    {
+      "questionText": "A Carnot engine works between 600 K and 300 K. Its efficiency is:",
+      "options": [{ "id": "A", "text": "25%" }, { "id": "B", "text": "40%" }, { "id": "C", "text": "50%" }, { "id": "D", "text": "75%" }],
+      "correctOption": "C",
+      "explanation": "η = 1 − 300/600 = 1/2, or 50%.",
+      "difficulty": "medium",
+      "tags": ["carnot-engine", "numerical"]
+    },
+    {
+      "questionText": "In a reversible adiabatic expansion of an ideal gas, its temperature:",
+      "options": [{ "id": "A", "text": "Increases" }, { "id": "B", "text": "Decreases" }, { "id": "C", "text": "Remains constant" }, { "id": "D", "text": "Becomes absolute zero" }],
+      "correctOption": "B",
+      "explanation": "With no heat entering, the gas uses internal energy to do work during expansion, so its temperature decreases.",
+      "difficulty": "easy",
+      "tags": ["adiabatic-process", "temperature"]
+    },
+    {
+      "questionText": "On a pressure–volume diagram, the work done by a gas in a quasi-static process is represented by:",
+      "options": [{ "id": "A", "text": "The slope of the curve" }, { "id": "B", "text": "The area under the curve" }, { "id": "C", "text": "The intercept on the pressure axis" }, { "id": "D", "text": "The volume alone" }],
+      "correctOption": "B",
+      "explanation": "For a quasi-static process, W = ∫P dV, which is the area under the P–V curve between the initial and final volumes.",
+      "difficulty": "easy",
+      "tags": ["pv-diagram", "work"]
+    },
+    {
+      "questionText": "Which process has no heat exchange with the surroundings?",
+      "options": [{ "id": "A", "text": "Isothermal" }, { "id": "B", "text": "Isobaric" }, { "id": "C", "text": "Adiabatic" }, { "id": "D", "text": "Isochoric" }],
+      "correctOption": "C",
+      "explanation": "An adiabatic process is defined by zero heat exchange, Q = 0.",
+      "difficulty": "easy",
+      "tags": ["adiabatic-process", "heat"]
+    }
+  ]
+}

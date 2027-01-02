@@ -517,12 +517,12 @@
       "className": "Class 11",
       "subject": "Physics",
       "chapter": "Thermodynamics",
-      "expectedCount": 40,
+      "expectedCount": 20,
       "action": "Index",
       "keyword": "thermodynamics class 11 physics mcq",
-      "title": "Thermodynamics Class 11 Physics MCQ Test – 40 Questions",
-      "description": "Free online test: 40 Thermodynamics Class 11 Physics MCQs with answers on isothermal, adiabatic and PV diagrams. No sign-up.",
-      "heading": "Thermodynamics Class 11 Physics: 40 practice MCQs with answers",
+      "title": "Thermodynamics Class 11 Physics MCQ Test – 20 Questions",
+      "description": "Free online test: 20 Thermodynamics Class 11 Physics MCQs with answers on isothermal, adiabatic and PV diagrams. No sign-up.",
+      "heading": "Thermodynamics Class 11 Physics: 20 practice MCQs with answers",
       "path": "/exams/class-11/physics/thermodynamics",
       "relatedKeywords": "thermodynamics class 11 physics important questions",
       "notes": "thermodynamics class 11' searches are mostly Chemistry, so always say 'Physics'. Questions carry years 2021–2024 but no exam name: confirm which exam (JEE? NEET?) before calling them PYQs."
@@ -547,9 +547,14 @@
       "className": "Class 12",
       "subject": "Chemistry",
       "chapter": "Solutions",
-      "expectedCount": 2,
-      "action": "Don't index yet",
-      "notes": "Only 2 questions: noindex and leave out of the sitemap until it has 20+."
+      "expectedCount": 20,
+      "action": "Index",
+      "keyword": "solutions class 12 chemistry mcq",
+      "title": "Solutions Class 12 Chemistry MCQ Test – 20 Questions",
+      "description": "Free online test: 20 Solutions Class 12 Chemistry MCQs with answers on concentration, Raoult's law and colligative properties.",
+      "heading": "Solutions Class 12 Chemistry: 20 practice MCQs with answers",
+      "path": "/exams/class-12/chemistry/solutions",
+      "relatedKeywords": "solutions class 12 chemistry important questions; solutions class 12 mcq online test"
     },
     {
       "className": "Class 12",
@@ -571,9 +576,14 @@
       "className": "Class 11",
       "subject": "Chemistry",
       "chapter": "Some Basic Concepts of Chemistry",
-      "expectedCount": 3,
-      "action": "Don't index yet",
-      "notes": "Only 3 questions: noindex and leave out of the sitemap until it has 20+."
+      "expectedCount": 20,
+      "action": "Index",
+      "keyword": "some basic concepts of chemistry class 11 mcq",
+      "title": "Some Basic Concepts of Chemistry Class 11 MCQ Test – 20 Questions",
+      "description": "Free online test: 20 Class 11 Chemistry MCQs with answers on the mole concept, stoichiometry and concentration.",
+      "heading": "Some Basic Concepts of Chemistry Class 11: 20 practice MCQs with answers",
+      "path": "/exams/class-11/chemistry/some-basic-concepts-of-chemistry",
+      "relatedKeywords": "some basic concepts of chemistry class 11 important questions; mole concept class 11 mcq"
     },
     {
       "className": "Class 11",
