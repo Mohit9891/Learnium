@@ -16,7 +16,7 @@ await check('/exams/class-10/science/electricity', 200, (html) => html.includes(
 await check('/exams/jee', 200, (html) => html.includes('JEE Physics') && html.includes('noindex, follow'));
 await check('/exams/jee/physics', 200, (html) => html.includes('Content coming soon'));
 await check('/exams/class-10/science/electricity/practice', 200, (_, response) => /noindex/.test(response.headers.get('x-robots-tag') || ''));
-await check('/api/auth/me', 401, (text) => typeof JSON.parse(text).message === 'string');
+await check('/api/auth/me', 200, (text) => JSON.parse(text).user === null);
 let chapter;
 await check('/api/catalog/summary', 200, (text) => {
   const data = JSON.parse(text);

@@ -29,7 +29,7 @@ await page.route('**/*', async (route) => {
     let body = {};
     let status = 200;
     const path = url.pathname.slice(4);
-    if (path === '/auth/me') { status = signedIn ? 200 : 401; body = signedIn ? { user: { id: 'sample-student', name: 'Sample Student', role: 'student' } } : { message: 'Authentication required' }; }
+    if (path === '/auth/me') { status = 200; body = signedIn ? { user: { id: 'sample-student', name: 'Sample Student', role: 'student' } } : { user: null }; }
     else if (path === '/catalog/summary') body = catalog;
     else if (path === '/exams') body = { exams: [] };
     else if (path === '/dashboard/summary') body = summary;

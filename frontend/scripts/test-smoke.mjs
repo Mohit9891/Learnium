@@ -13,6 +13,7 @@ const server = createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/')) {
       res.setHeader('Content-Type', 'application/json');
       if (url.pathname === '/api/catalog/summary') return res.end(catalog);
+      if (url.pathname === '/api/auth/me') return res.end(JSON.stringify({ user: null }));
       res.statusCode = 401;
       return res.end(JSON.stringify({ message: 'Authentication required' }));
     }
