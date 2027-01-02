@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
+import Brand from '../components/Brand';
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -30,7 +31,7 @@ export default function ResetPassword() {
     <div className="bg-canvas-dark lm-starfield min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <Link to="/" className="block text-center font-display font-bold text-xl text-white mb-8">
-          Learnium
+          <Brand dark />
         </Link>
 
         <div className="bg-white rounded-xxl p-8">

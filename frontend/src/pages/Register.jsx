@@ -6,6 +6,7 @@ import GoogleSignInButton from '../components/GoogleSignInButton';
 import usePageMeta from '../hooks/usePageMeta';
 import AccountTermsNotice from '../components/AccountTermsNotice';
 import LoadingIndicator from '../components/LoadingIndicator';
+import Brand from '../components/Brand';
 
 export default function Register() {
   usePageMeta({
@@ -48,7 +49,7 @@ export default function Register() {
           to="/"
           className="block text-center font-display font-bold text-xl text-white mb-8"
         >
-          Learnium
+          <Brand dark />
         </Link>
 
         <div className="bg-white rounded-xxl p-8">

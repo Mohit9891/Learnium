@@ -59,40 +59,42 @@ async function getQuestionById(req, res, next) {
 }
 
 // POST /api/questions/:id/attempt
-// Auth required at the route level: attempts are stored against the user
-// (progress, streaks, mistake notebook).
+// Guest attempts are checked but discarded; signed-in attempts are stored
+// against the user for progress, streaks and the mistake notebook.
 async function submitAttempt(req, res, next) {
   try {
     const { id: questionId } = req.params;
     const { selectedOption, timeTakenSec } = req.body;
-    const userId = req.user.id;
+    const userId = req.user && req.user.id;
 
     const question = await Question.findById(questionId);
     if (!question) return res.status(404).json({ message: 'Question not found' });
 
     const isCorrect = selectedOption === question.correctOption;
 
-    await Attempt.create({
-      user: userId,
-      question: questionId,
-      selectedOption,
-      isCorrect,
-      timeTakenSec,
-    });
+    if (userId) {
+      await Attempt.create({
+        user: userId,
+        question: questionId,
+        selectedOption,
+        isCorrect,
+        timeTakenSec,
+      });
 
-    if (!isCorrect) {
-      await MistakeNotebookEntry.findOneAndUpdate(
-        { user: userId, question: questionId },
-        { reviewStatus: 'unreviewed', lastWrongAt: new Date() },
-        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
-      );
+      if (!isCorrect) {
+        await MistakeNotebookEntry.findOneAndUpdate(
+          { user: userId, question: questionId },
+          { reviewStatus: 'unreviewed', lastWrongAt: new Date() },
+          { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+        );
+      }
     }
 
     res.json({
       isCorrect,
       correctOption: question.correctOption,
       explanation: question.explanation,
-      tracked: true,
+      tracked: Boolean(userId),
     });
   } catch (err) {
     next(err);

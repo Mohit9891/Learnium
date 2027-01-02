@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
+import Brand from '../components/Brand';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -25,7 +26,7 @@ export default function ForgotPassword() {
     <div className="bg-canvas-dark lm-starfield min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <Link to="/" className="block text-center font-display font-bold text-xl text-white mb-8">
-          Learnium
+          <Brand dark />
         </Link>
 
         <div className="bg-white rounded-xxl p-8">

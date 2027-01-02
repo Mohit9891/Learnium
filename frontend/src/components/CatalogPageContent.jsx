@@ -17,7 +17,7 @@ export default function CatalogPageContent({ page }) {
           <h2 className="font-display text-xl font-semibold">Practise {page.name}</h2>
           <p className="mt-4 leading-7 text-ink/70">Work through {page.questionCount} questions in this chapter, check your answers with instant feedback, and read explanations after each attempt. Your free account saves your progress and mistakes for revision.</p>
           {page.questionCount > 0 ? <Link to={`${page.path}/practice`} className="mt-5 inline-block rounded-lg bg-lime px-5 py-3 font-bold text-ink">Start practice</Link> : <p className="mt-5">Questions coming soon.</p>}
-          <p className="mt-3 text-sm text-ink/60">Sign-in is required to solve questions. Browsing is free.</p>
+           <p className="mt-3 text-sm text-ink/60">Try the questions free without an account. Sign in only if you want to save progress, streaks and mistakes.</p>
         </section>
         <section className="mt-8"><h2 className="font-display text-xl font-semibold">How to use this chapter test</h2>
           <ol className="mt-4 list-decimal space-y-2 pl-5 leading-7 text-ink/70"><li>Read each question and select your answer.</li><li>Use the explanation to understand what worked and what needs revision.</li><li>Return to your mistake notebook and retry topics you found difficult.</li></ol>

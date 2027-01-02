@@ -51,7 +51,7 @@ export const trustPages = {
         'Visitors can browse the catalogue without an account. This does not mean a visit generates no technical data: hosting and security systems may process request information.',
       ] },
       { id: 'service', title: '2. What Learnium provides', paragraphs: [
-        'Learnium provides online practice questions, answers and explanations, a mistake notebook, progress summaries and study suggestions. Browsing and the homepage demo are public; chapter solving and saved progress require sign-in.',
+        'Learnium provides online practice questions, answers and explanations, a mistake notebook, progress summaries and study suggestions. Browsing and guest chapter practice are public; saved progress, streaks, bookmarks and mistakes require sign-in.',
         'The available service is free today. Any future paid feature will be described before you choose to pay. We may change features or content, and we cannot promise uninterrupted availability.',
       ] },
       { id: 'account', title: '3. Your account', list: [
@@ -109,7 +109,7 @@ export const trustPages = {
     description: 'Learn what data Learnium uses, how accounts and browser storage work, which services help run the site, and how to request deletion.',
     eyebrow: 'Your learning. Your data.', heading: 'Privacy Policy',
     intro: `This policy explains what personal data Learnium collects, why it is used and how to request access, correction or deletion. Learnium is run by Mukul in India, who is responsible for this processing. Contact: ${CONTACT_EMAIL}.`,
-    summary: 'You can browse without an account. Solving chapters requires sign-in, and we save your attempts to show progress and mistakes. We do not sell your personal data or display advertising. Technical request data may be processed even when you are not signed in.',
+    summary: 'You can browse and try chapter questions without an account. Sign in to save attempts, progress and mistakes. We do not sell your personal data or display advertising. Technical request data may be processed even when you are not signed in.',
     sections: [
       { id: 'collection', title: '1. What we collect and why', table: {
         headers: ['Data', 'When', 'Purpose'],
@@ -130,7 +130,7 @@ export const trustPages = {
       { id: 'storage', title: '3. Cookies and browser storage', paragraphs: [
         'Sign-in uses an HttpOnly session cookie, inaccessible to page JavaScript, with an eight-hour expiry. It is sent securely over HTTPS in production. Logging out clears that cookie.',
         'Your browser also stores your theme, study-plan tasks, dismissed suggestions and some preferences in local storage. These can remain after logout. On a shared device, clear Learnium’s site data when you finish; this also removes locally saved study-plan tasks.',
-        'We do not currently use advertising or analytics trackers. Google Sign-In may use its own cookies or browser mechanisms. Google Fonts is used to load fonts, which can send technical request information to Google. We will update this policy before adding analytics or materially changing these uses.',
+        'We use Vercel Web Analytics, a cookieless analytics service, to understand aggregate visits, popular landing pages and where visitors leave. It is used for product improvement and does not create advertising profiles. Google Sign-In may use its own cookies or browser mechanisms. Google Fonts is used to load fonts, which can send technical request information to Google.',
       ] },
       { id: 'providers', title: '4. Services that help run Learnium', table: {
         headers: ['Service', 'Role', 'Data involved'],

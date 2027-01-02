@@ -6,7 +6,7 @@ import CardFan from '../components/CardFan';
 import CoveredWord from '../components/CoveredWord';
 import LandingDeck from '../components/LandingDeck';
 import LandingQuiz from '../components/LandingQuiz';
-import Logo from '../components/Logo';
+import Brand from '../components/Brand';
 import { CONTACT_EMAIL } from '../content/siteInfo';
 import './Landing.css';
 
@@ -43,13 +43,13 @@ export default function Landing() {
   const clearMistake = useCallback((id) => setMistakes((list) => list.filter((m) => m.id !== id)), []);
   return <div className="landing-cards min-h-screen overflow-x-clip bg-canvas-dark text-white">
     <a href="#landing-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-night focus:p-4">Skip to content</a>
-    <nav aria-label="Main navigation" className="mx-auto flex min-h-[72px] max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6"><Link to="/" aria-label="Learnium home" className={`flex items-center gap-2 rounded-md font-display text-xl font-bold ${FOCUS}`}><Logo className="h-8 w-auto rounded-md" /><span className="hidden min-[400px]:inline">Learnium</span></Link><AuthAwareNav /></nav>
+    <nav aria-label="Main navigation" className="mx-auto flex min-h-[72px] max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6"><Link to="/" aria-label="Learnium home" className={`rounded-md ${FOCUS}`}><Brand dark className="text-xl" logoClassName="h-8 w-auto" /></Link><AuthAwareNav /></nav>
     <main id="landing-content">
       <header className="lm-starfield"><div className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 pb-16 pt-8 sm:px-6 lg:min-h-[min(calc(100svh-72px),820px)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:pb-16 lg:pt-6"><div>
         <h1 className="font-display text-[44px] font-bold leading-[1.06] tracking-[-.04em] sm:text-6xl lg:text-[52px] xl:text-[64px]">Study <CoveredWord startOpen>smarter</CoveredWord>, make every attempt count.</h1>
         <p className="mt-7 font-display text-[28px] font-bold leading-tight tracking-[-.02em] sm:text-[36px]">Less guessing. More understanding.</p>
         <p className="mt-3 max-w-[44ch] text-lg leading-relaxed text-on-dark-muted">Free chapterwise practice for Class 10–12, with the reason right after every answer. Explore CUET and the new JEE section too.</p>
-        {user ? <Link to="/exams" className={`${LIME_BUTTON} mt-7`}>Continue practising</Link> : <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2"><Link to="/login" className={`${LIME_BUTTON} min-h-15 min-w-44 text-xl`}>Sign in</Link><Link to="/exams" className={`inline-flex h-11 items-center rounded-sm font-medium text-white underline underline-offset-4 hover:text-lime ${FOCUS}`}>Look around first</Link></div>}
+        {user ? <Link to="/exams" className={`${LIME_BUTTON} mt-7`}>Continue practising</Link> : <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2"><Link to="/login" className={`${LIME_BUTTON} min-h-15 min-w-44 text-xl`}>Sign in</Link><Link to="/exams" className={`inline-flex h-11 items-center rounded-sm font-medium text-white underline underline-offset-4 hover:text-lime ${FOCUS}`}>Continue without signup</Link></div>}
       </div><LandingQuiz onMiss={addMistake} onRestart={() => setMistakes([])} /></div></header>
       <LandingDeck mistakes={mistakes} onClear={clearMistake} />
       <ExamPicker guest={!user} />

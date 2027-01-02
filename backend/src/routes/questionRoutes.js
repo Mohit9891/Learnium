@@ -1,6 +1,5 @@
 const express = require('express');
 const router = express.Router();
-const authMiddleware = require('../middleware/authMiddleware');
 const { optionalAuth } = require('../middleware/authMiddleware');
 const { schemas: s, validateBody: body } = require('../middleware/requestSchemas');
 const {
@@ -15,12 +14,11 @@ const {
   removeBookmark,
 } = require('../controllers/questionController');
 
-// Hybrid access: catalog browsing (exams/subjects/chapters) stays public,
-// but solving requires an account — fetching a chapter's questions and
-// submitting an attempt are protected. Answers are still stripped on reads.
+// Hybrid access: guests may practise without saving progress. Signed-in users
+// get the same questions plus persisted attempts, streaks and mistakes.
 router.get(
   '/chapters/:chapterId/questions',
-  authMiddleware,
+  optionalAuth,
   validateObjectIdParam('chapterId'),
   validateDifficultyQuery,
   getQuestionsByChapter
@@ -28,7 +26,7 @@ router.get(
 router.get('/questions/:id', optionalAuth, validateObjectIdParam('id'), getQuestionById);
 router.post(
   '/questions/:id/attempt',
-  authMiddleware,
+  optionalAuth,
   validateObjectIdParam('id'),
   body(s.attempt),
   submitAttempt

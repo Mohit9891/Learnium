@@ -12,6 +12,7 @@ import PauseMenu from '../components/PauseMenu';
 import { QuestionSkeleton } from '../components/SkeletonLoader';
 import usePageMeta from '../hooks/usePageMeta';
 import ThemeToggle from '../components/ThemeToggle';
+import { useAuth } from '../context/authState';
 
 const LOAD_STEPS = ['Chapter loaded', 'Calibrating difficulty', 'Fetching your history'];
 
@@ -25,6 +26,7 @@ export default function Solve({ chapterIdOverride, canonicalPath } = {}) {
   const params = useParams();
   const chapterId = chapterIdOverride || params.chapterId;
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -157,7 +159,7 @@ export default function Solve({ chapterIdOverride, canonicalPath } = {}) {
       <div data-theme-scope className="bg-white dark:bg-canvas-dark min-h-screen px-4 py-10">
         <div className="max-w-xl mx-auto">
           <p className="font-display font-medium text-heading-sm text-ink-deep dark:text-white mb-4">
-            Preparing your session...
+            Preparing your {user ? 'practice session' : 'guest practice session'}...
           </p>
           <ul className="mb-6 space-y-2">
             {LOAD_STEPS.map((step, i) => (
@@ -236,7 +238,7 @@ export default function Solve({ chapterIdOverride, canonicalPath } = {}) {
     <div data-theme-scope className="bg-white dark:bg-canvas-dark min-h-screen px-4 py-10">
       <div className="max-w-xl lg:max-w-[1040px] mx-auto lg:flex lg:gap-8">
         <div className="flex-1 min-w-0 max-w-xl mx-auto lg:max-w-none lg:mx-0">
-          <div className="flex items-center justify-between gap-3 mb-2">
+          <div className="mb-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -254,6 +256,7 @@ export default function Solve({ chapterIdOverride, canonicalPath } = {}) {
             </span>
             <QuestionNavButton current={currentIndex} total={questions.length} onClick={() => setNavOpen(true)} />
           </div>
+          {!user && <p className="mb-4 rounded-md border border-lime/60 bg-lime/15 px-3 py-2 text-caption text-ink-deep dark:text-white">Guest practice: your answers are not saved. <Link to="/login" state={{ from: window.location.pathname }} className="font-bold text-violet-deep underline dark:text-lime">Sign in to save progress.</Link></p>}
 
           <FilterBar difficulty={difficulty} onDifficultyChange={setDifficulty} />
 

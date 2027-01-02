@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/authState';
 import api from '../api/axios';
-import Logo from './Logo';
+import Brand from './Brand';
 import LoadingIndicator from './LoadingIndicator';
 import SiteFooter from './SiteFooter';
 import usePageMeta from '../hooks/usePageMeta';
@@ -276,7 +276,7 @@ function MoreSheet({ open, onClose, user, isAdmin, onLogout, signInState }) {
 
 // Small, low-key note shown inside the shell when a guest opens a page that
 // needs an account. The sidebar stays usable; exams/subjects/chapters can be
-// browsed without one, but solving questions requires sign-in.
+// browsed and practised without one, but saved progress requires sign-in.
 function GuestNote() {
   const location = useLocation();
   usePageMeta({ title: 'Home', description: 'Your Learnium study home.', noindex: true });
@@ -328,8 +328,7 @@ export function NavigationFrame({ children, staticPage = false }) {
       <aside aria-label="Sidebar" className="hidden lg:flex flex-col w-60 shrink-0 min-h-screen border-r border-hairline-cloud sticky top-0 h-screen">
         <div className="px-6 pt-5 pb-1 flex items-center gap-3">
           <Link to="/" className="flex items-center gap-2">
-            <Logo className="h-7 w-auto" rounded="rounded-xs" />
-            <span className="font-brand font-extrabold text-lg text-brand lowercase tracking-tight">learnium</span>
+            <Brand className="text-lg" />
           </Link>
         </div>
         <SidebarNav />
@@ -400,8 +399,7 @@ export default function AppShell({ children, allowGuest = false }) {
           <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
             <div className="lg:hidden flex items-center gap-3">
               <Link to="/" className="flex items-center gap-1.5">
-                <Logo className="h-6 w-auto" rounded="rounded-xs" />
-                <span className="font-brand font-extrabold text-brand lowercase tracking-tight">learnium</span>
+                <Brand />
               </Link>
             </div>
             <div className="hidden lg:block" />

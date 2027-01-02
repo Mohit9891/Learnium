@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, BookOpen, Mail } from 'lucide-react';
 import { trustPages } from '../content/trustPages';
 import { CONTACT_EMAIL, POLICY_DATE } from '../content/siteInfo';
 import usePageMeta from '../hooks/usePageMeta';
+import Brand from '../components/Brand';
 
 const references = { exams: ['/exams', 'the exam catalogue'], privacy: ['/privacy', 'Privacy Policy'], terms: ['/terms', 'Terms and Conditions'], about: ['/about', 'About Learnium'], settings: ['/settings', 'Settings'] };
 function Text({ children }) {
@@ -24,7 +25,7 @@ export default function TrustPage({ page }) {
     <div className="bg-[#fbfaff] text-ink">
       <header className="border-b border-hairline-cloud bg-white">
         <nav aria-label="Main navigation" className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-          <Link to="/" className="font-display text-xl font-bold tracking-tight text-violet-deep">learnium<span className="text-violet">.</span></Link>
+          <Link to="/" aria-label="Learnium home"><Brand className="text-xl" /></Link>
           <Link to="/exams" className="inline-flex items-center gap-2 rounded-lg bg-lime px-4 py-2.5 text-sm font-bold text-ink">Explore chapters <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </nav>
       </header>

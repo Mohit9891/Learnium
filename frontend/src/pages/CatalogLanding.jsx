@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import CatalogPageContent from '../components/CatalogPageContent';
 import LoadingIndicator from '../components/LoadingIndicator';
-import ProtectedRoute from '../components/ProtectedRoute';
 import AppShell from '../components/AppShell';
 import usePageMeta from '../hooks/usePageMeta';
 import api from '../api/axios';
@@ -35,6 +34,6 @@ export default function CatalogLanding() {
   if (error) return <main className="p-10"><p role="alert">Could not load the catalogue. Please refresh to try again.</p></main>;
   if (!catalog) return <LoadingIndicator fullPage label="Loading available chapters…" />;
   if (!page || (practice && page.kind !== 'chapter')) return <main className="p-10"><h1>Page not found</h1><Link to="/exams">Browse exams</Link></main>;
-  if (practice) return <ProtectedRoute><AppShell><Suspense fallback={<LoadingIndicator />}><Solve key={page.chapterId} chapterIdOverride={page.chapterId} canonicalPath={page.path} /></Suspense></AppShell></ProtectedRoute>;
+  if (practice) return <AppShell allowGuest><Suspense fallback={<LoadingIndicator />}><Solve key={page.chapterId} chapterIdOverride={page.chapterId} canonicalPath={page.path} /></Suspense></AppShell>;
   return <CatalogPageContent page={page} />;
 }

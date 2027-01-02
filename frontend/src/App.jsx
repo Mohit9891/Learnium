@@ -7,6 +7,7 @@ import AppShell, { NavigationFrame } from './components/AppShell';
 import Landing from './pages/Landing';
 import LoadingIndicator from './components/LoadingIndicator';
 import usePageMeta from './hooks/usePageMeta';
+import { Analytics } from '@vercel/analytics/react';
 
 // Route-level code splitting: the landing page ships in the initial bundle,
 // every other screen loads on demand. This keeps the first paint small,
@@ -77,12 +78,7 @@ function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
 
-          {/* Hybrid access: guests can browse the landing page and the
-              exam → subject → chapter lists without signing in (allowGuest
-              keeps the sidebar visible for guests too), but actually
-              solving questions requires an account — /solve is protected
-              and the questions/attempt APIs require a token, so progress,
-              streaks, bookmarks, and mistakes always belong to a user. */}
+          {/* Guests can browse and practise; only signed-in users save progress. */}
           <Route path="/exams" element={<AppShell allowGuest><ExamSelect /></AppShell>} />
           {/* Dedicated, indexable per-exam landing pages (SEO) */}
           <Route path="/exams/:exam" element={<CatalogLanding />} />
@@ -223,6 +219,7 @@ function App() {
         </Routes>
         </Suspense>
         </NavigationFrame>
+        <Analytics />
       </BrowserRouter>
     </AuthProvider>
   );
